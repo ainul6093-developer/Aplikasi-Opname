@@ -73,6 +73,8 @@ let rakRangeTo =
 let daftarRak =
     [];
 
+let rakTunggalTerpilih = "";
+
 
 let rakTerpilihSementara = [];
 
@@ -157,6 +159,15 @@ const rakFilterText =
     document.getElementById(
         "rakFilterText"
     );
+
+const singleRakFilter =
+    document.getElementById("singleRakFilter");
+
+const inputRakTunggal =
+    document.getElementById("inputRakTunggal");
+
+const singleRakList =
+    document.getElementById("singleRakList");
 
 
 const rakPopup =
@@ -336,6 +347,23 @@ function bacaDataExcel() {
 
 
     buatDaftarRak();
+
+    if (
+        rakTunggalTerpilih &&
+        !daftarRak.some(function(rak) {
+            return normalisasi(rak) === normalisasi(rakTunggalTerpilih);
+        })
+    ) {
+        rakTunggalTerpilih = "";
+        inputRakTunggal.value = "";
+    }
+
+    if (
+        document.activeElement === inputRakTunggal &&
+        !singleRakList.hidden
+    ) {
+        renderSaranRakTunggal(inputRakTunggal.value);
+    }
 
 }
 
@@ -880,6 +908,104 @@ function salinKode(kode) {
 
 
 // =========================================
+// FILTER SATU RAK - AUTOCOMPLETE
+// =========================================
+
+function tutupSaranRakTunggal() {
+    singleRakList.hidden = true;
+    inputRakTunggal.setAttribute("aria-expanded", "false");
+}
+
+function renderSaranRakTunggal(kataKunci) {
+    const kata = normalisasi(kataKunci);
+    const hasil = [];
+
+    for (let i = 0; i < daftarRak.length; i++) {
+        const rak = daftarRak[i];
+
+        if (!kata || normalisasi(rak).includes(kata)) {
+            hasil.push(rak);
+        }
+
+        if (hasil.length >= 30) break;
+    }
+
+    singleRakList.replaceChildren();
+
+    if (hasil.length === 0) {
+        const kosong = document.createElement("div");
+        kosong.className = "single-rak-empty";
+        kosong.textContent = dataProduk.length
+            ? "Rak tidak ditemukan."
+            : "Data Excel belum tersedia.";
+        singleRakList.appendChild(kosong);
+    } else {
+        hasil.forEach(function(rak) {
+            const tombol = document.createElement("button");
+            tombol.type = "button";
+            tombol.className = "single-rak-option";
+            tombol.textContent = rak;
+            tombol.dataset.rak = rak;
+            tombol.setAttribute("role", "option");
+            singleRakList.appendChild(tombol);
+        });
+    }
+
+    singleRakList.hidden = false;
+    inputRakTunggal.setAttribute("aria-expanded", "true");
+}
+
+inputRakTunggal.addEventListener("focus", function() {
+    rakPopup.classList.remove("show");
+    renderSaranRakTunggal(this.value);
+});
+
+inputRakTunggal.addEventListener("input", function() {
+    rakTunggalTerpilih = "";
+
+    if (!this.value.trim()) {
+        tutupSaranRakTunggal();
+        jadwalkanRender(true);
+        return;
+    }
+
+    renderSaranRakTunggal(this.value);
+    jadwalkanRender(true);
+});
+
+singleRakList.addEventListener("click", function(event) {
+    const tombol = event.target.closest(".single-rak-option");
+    if (!tombol) return;
+
+    rakTunggalTerpilih = tombol.dataset.rak || "";
+    inputRakTunggal.value = rakTunggalTerpilih;
+    tutupSaranRakTunggal();
+    halamanSekarang = 1;
+    jadwalkanRender(true);
+});
+
+inputRakTunggal.addEventListener("keydown", function(event) {
+    if (event.key === "Escape") {
+        tutupSaranRakTunggal();
+        return;
+    }
+
+    if (event.key === "Enter" && !singleRakList.hidden) {
+        const pilihanPertama = singleRakList.querySelector(".single-rak-option");
+
+        if (pilihanPertama) {
+            event.preventDefault();
+            pilihanPertama.click();
+        }
+    }
+});
+
+singleRakFilter.addEventListener("contextmenu", function(event) {
+    event.preventDefault();
+});
+
+
+// =========================================
 // HASIL FILTER RAK
 // =========================================
 
@@ -1021,7 +1147,17 @@ function filterData() {
             function(item) {
 
 
-                // FILTER RAK
+                // FILTER RAK TUNGGAL
+
+                if (
+                    rakTunggalTerpilih &&
+                    normalisasi(item.RAK) !== normalisasi(rakTunggalTerpilih)
+                ) {
+                    return false;
+                }
+
+
+                // FILTER RAK UTAMA (SEMUA / PILIH / RENTANG)
 
                 if (
                     !cocokRak(item)
@@ -1190,13 +1326,13 @@ function updateItemInfo(
 
 
     /*
-        TANPA FILTER RAK:
-        Showing mengikuti
-        jumlah item halaman.
+        Tanpa filter rak, Showing mengikuti jumlah item halaman.
+        Ketika rak tunggal dipilih, tampilkan jumlah seluruh hasil filter.
     */
 
     if (
-        modeRak === "all"
+        modeRak === "all" &&
+        !rakTunggalTerpilih
     ) {
 
         jumlahShowing =
@@ -2066,6 +2202,7 @@ btnRakFilter.addEventListener(
     function(event) {
 
         event.stopPropagation();
+        tutupSaranRakTunggal();
 
         const akanDibuka =
             !rakPopup.classList.contains(
@@ -2099,6 +2236,10 @@ document.addEventListener(
                 "show"
             );
 
+        }
+
+        if (!singleRakFilter.contains(event.target)) {
+            tutupSaranRakTunggal();
         }
 
     }
@@ -2401,6 +2542,7 @@ function simpanTampilanCroscheck() {
             hiddenCopy: Boolean(toggleHiddenCopy.checked),
             modeRak: modeRak,
             rakTerpilih: rakTerpilih,
+            rakTunggalTerpilih: rakTunggalTerpilih,
             rakRangeFrom: rakRangeFrom,
             rakRangeTo: rakRangeTo,
             halaman: halamanSekarang,
@@ -2426,6 +2568,14 @@ function pulihkanTampilanCroscheck() {
     rakTerpilih = Array.isArray(state.rakTerpilih)
         ? state.rakTerpilih.map(String)
         : [];
+
+    rakTunggalTerpilih = String(state.rakTunggalTerpilih ?? "");
+    if (!daftarRak.some(function(rak) {
+        return normalisasi(rak) === normalisasi(rakTunggalTerpilih);
+    })) {
+        rakTunggalTerpilih = "";
+    }
+    inputRakTunggal.value = rakTunggalTerpilih;
 
     rakRangeFrom = String(state.rakRangeFrom ?? "");
     rakRangeTo = String(state.rakRangeTo ?? "");

@@ -1312,6 +1312,14 @@ document.getElementById("menuCroscheck").addEventListener(
 );
 
 
+document.getElementById("menuModeKalkulasi").addEventListener(
+    "click",
+    function () {
+        window.location.href = "mode-kalkulasi.html";
+    }
+);
+
+
 // ================================
 // DROPDOWN UPLOAD EXCEL
 // ================================
