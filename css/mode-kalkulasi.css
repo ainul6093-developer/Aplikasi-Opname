@@ -1,1 +1,1087 @@
+* {
+    box-sizing: border-box;
+}
 
+body {
+    margin: 0;
+    background: #f3f6f8;
+    color: #222;
+    font-family: Arial, sans-serif;
+}
+
+/* HEADER */
+.mk-header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    padding: 12px 15px;
+    background: #1976d2;
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .12);
+}
+
+.mk-header-inner {
+    display: flex;
+    align-items: center;
+    max-width: 1100px;
+    min-height: 42px;
+    margin: 0 auto;
+}
+
+.mk-back-button {
+    width: 40px;
+    height: 40px;
+    margin-right: 8px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #fff;
+    font-size: 32px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.mk-header h1 {
+    margin: 0;
+    font-size: 20px;
+}
+
+.mk-header-spacer {
+    flex: 1;
+}
+
+/* KONTEN */
+.mk-container {
+    width: 100%;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 12px;
+}
+
+.mk-control-card {
+    padding: 16px;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .08);
+}
+
+.mk-top-controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+/* PILIH RAK */
+.mk-rak-field {
+    position: relative;
+    flex: 0 1 340px;
+    min-width: 0;
+}
+
+.mk-code-input {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    height: 42px;
+    padding: 0 14px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    background: #fff;
+    color: #222;
+    font: inherit;
+    font-size: 16px;
+    outline: none;
+}
+
+.mk-rak-list {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    left: 0;
+    z-index: 30;
+    max-height: 230px;
+    overflow-y: auto;
+    padding: 5px;
+    border: 1px solid #e1e5e8;
+    border-radius: 10px;
+    background: #fff;
+    box-shadow: 0 5px 18px rgba(0, 0, 0, .14);
+}
+
+.mk-rak-list[hidden] {
+    display: none !important;
+}
+
+.mk-rak-option {
+    display: block;
+    width: 100%;
+    min-height: 42px;
+    margin: 0 0 5px;
+    padding: 9px 12px;
+    border: 1px solid #e3e6e8;
+    border-radius: 8px;
+    background: #fff;
+    color: #222;
+    font: inherit;
+    font-size: 16px;
+    text-align: left;
+    cursor: pointer;
+}
+
+.mk-rak-option:last-child {
+    margin-bottom: 0;
+}
+
+.mk-rak-option:active {
+    background: #f1f5f9;
+}
+
+.mk-rak-empty {
+    padding: 10px 8px;
+    color: #777;
+    font-size: 14px;
+}
+
+.mk-code-input:focus,
+.mk-search-input:focus {
+    border-color: #1976d2;
+}
+
+/* HIDDEN COPY */
+.mk-toggle-control {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    user-select: none;
+}
+
+.mk-switch {
+    position: relative;
+    display: inline-block;
+    flex: 0 0 auto;
+    width: 48px;
+    height: 28px;
+}
+
+.mk-switch input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+}
+
+.mk-slider {
+    position: absolute;
+    inset: 0;
+    border-radius: 30px;
+    background: #bdbdbd;
+    transition: background .2s ease;
+}
+
+.mk-slider::before {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, .25);
+    content: "";
+    transition: transform .2s ease;
+}
+
+.mk-switch input:checked + .mk-slider {
+    background: #2196f3;
+}
+
+.mk-switch input:checked + .mk-slider::before {
+    transform: translateX(20px);
+}
+
+.mk-switch input:focus-visible + .mk-slider {
+    outline: 2px solid #125ca5;
+    outline-offset: 3px;
+}
+
+/* PENCARIAN DAN TOMBOL SCAN */
+.mk-search-row {
+    display: flex;
+    align-items: stretch;
+    gap: 10px;
+    width: 100%;
+}
+
+.mk-search-wrap {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.mk-search-input {
+    display: block;
+    width: 100%;
+    height: 48px;
+    padding: 0 14px;
+    border: 1px solid #ccc;
+    border-radius: 10px;
+    background: #fff;
+    color: #222;
+    font: inherit;
+    font-size: 16px;
+    outline: none;
+}
+
+.mk-scan-button {
+    display: inline-flex;
+    flex: 0 0 clamp(98px, 24%, 180px);
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-width: 0;
+    min-height: 48px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 12px;
+    background: #2196e5;
+    color: #fff;
+    font: inherit;
+    font-size: 17px;
+    cursor: pointer;
+    box-shadow: 0 2px 5px rgba(25, 118, 210, .18);
+}
+
+.mk-scan-button:active {
+    background: #1976d2;
+}
+
+.mk-scan-icon {
+    display: grid;
+    flex: 0 0 20px;
+    grid-template-columns: repeat(2, 8px);
+    grid-template-rows: repeat(2, 8px);
+    gap: 4px;
+    width: 20px;
+    height: 20px;
+}
+
+.mk-scan-icon span {
+    width: 8px;
+    height: 8px;
+}
+
+.mk-scan-icon span:nth-child(1) {
+    border-top: 3px solid #07385b;
+    border-left: 3px solid #07385b;
+}
+
+.mk-scan-icon span:nth-child(2) {
+    border-top: 3px solid #07385b;
+    border-right: 3px solid #07385b;
+}
+
+.mk-scan-icon span:nth-child(3) {
+    border-bottom: 3px solid #07385b;
+    border-left: 3px solid #07385b;
+}
+
+.mk-scan-icon span:nth-child(4) {
+    border-right: 3px solid #07385b;
+    border-bottom: 3px solid #07385b;
+}
+
+/* KETERANGAN JUMLAH ITEM */
+.mk-item-info {
+    margin-top: 8px;
+    padding-left: 2px;
+    color: #777;
+    font-size: 13px;
+}
+
+@media (max-width: 600px) {
+    .mk-container {
+        padding: 8px;
+    }
+
+    .mk-control-card {
+        padding: 12px;
+    }
+
+    .mk-top-controls {
+        gap: 8px;
+    }
+
+    .mk-rak-field {
+        flex: 1 1 0;
+        width: 1px;
+        min-width: 0;
+    }
+
+    .mk-toggle-control {
+        gap: 5px;
+        font-size: 12px;
+    }
+
+    .mk-search-row {
+        gap: 7px;
+    }
+
+    .mk-scan-button {
+        flex-basis: 98px;
+        gap: 6px;
+        padding: 0 8px;
+        font-size: 14px;
+    }
+}
+
+
+/* =========================================
+   HASIL PENCARIAN DAN HASIL SCAN
+========================================= */
+
+.mk-product-results {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    width: 100%;
+    max-height: 65vh;
+    overflow-y: auto;
+    margin-top: 12px;
+    overscroll-behavior: contain;
+}
+
+.mk-product-result {
+    padding: 15px 16px;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .07);
+}
+
+.mk-product-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.mk-product-code {
+    min-width: 0;
+    color: #171717;
+    font-size: clamp(16px, 3.8vw, 22px);
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.mk-product-rack {
+    flex: 0 0 auto;
+    color: #222;
+    font-size: clamp(15px, 3.5vw, 20px);
+    text-align: right;
+}
+
+.mk-product-divider {
+    width: 100%;
+    margin: 9px 0 10px;
+    border-top: 2px solid #77818a;
+}
+
+.mk-product-bottom {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+}
+
+.mk-product-name {
+    flex: 1 1 auto;
+    min-width: 0;
+    color: #222;
+    font-size: clamp(15px, 3.6vw, 20px);
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
+.mk-product-stock {
+    flex: 0 0 auto;
+    color: #333;
+    font-size: clamp(13px, 3.1vw, 16px);
+    font-weight: 700;
+    text-align: right;
+    white-space: nowrap;
+}
+
+.mk-empty-result {
+    padding: 16px;
+    border-radius: 12px;
+    background: #fff;
+    color: #777;
+    font-size: 14px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .07);
+}
+
+@media (max-width: 420px) {
+    .mk-product-result {
+        padding: 13px 12px;
+    }
+
+    .mk-product-bottom {
+        gap: 8px;
+    }
+}
+
+/* =========================================
+   PEMINDAI BARCODE - SAMA DENGAN HALAMAN UTAMA
+========================================= */
+
+.scan-torch-button {
+    position: absolute;
+    top: max(12px, env(safe-area-inset-top));
+    right: max(12px, env(safe-area-inset-right));
+    z-index: 999;
+    display: flex;
+    width: 44px;
+    height: 44px;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, .48);
+    color: #f4f4f5;
+    font-size: 0;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.scan-torch-button::before {
+    width: 28px;
+    height: 28px;
+    content: "";
+    background-color: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' d='M7 2v11h3v9l7-12h-4l4-8z'/%3E%3Cpath d='M3 3l18 18' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='square'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' d='M7 2v11h3v9l7-12h-4l4-8z'/%3E%3Cpath d='M3 3l18 18' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='square'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.scan-torch-button.is-active::before {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' d='M7 2v11h3v9l7-12h-4l4-8z'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' d='M7 2v11h3v9l7-12h-4l4-8z'/%3E%3C/svg%3E");
+}
+
+.scanner-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 12000;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    overflow: hidden;
+    padding: max(8vh, env(safe-area-inset-top, 20px)) 12px 20vh;
+    background: rgba(15, 23, 42, .78);
+    overscroll-behavior: contain;
+}
+
+.scanner-overlay[hidden] {
+    display: none !important;
+}
+
+.scanner-camera-card {
+    position: relative;
+    display: flex;
+    flex: 0 1 640px;
+    width: 100%;
+    height: 68vh;
+    height: 68dvh;
+    min-width: 0;
+    min-height: min(300px, 60dvh);
+    max-height: 720px;
+    overflow: hidden;
+    border: 0;
+    border-radius: 18px;
+    background: #000;
+    box-shadow: 0 18px 48px rgba(0, 0, 0, .35);
+}
+
+#reader {
+    flex: 1 1 auto;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    border: 0 !important;
+    background: #000;
+    color: #fff;
+}
+
+#reader > div {
+    width: 100% !important;
+    height: 100% !important;
+    margin: 0 !important;
+}
+
+#reader__scan_region {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    align-items: stretch;
+    justify-content: center;
+    background: #000;
+}
+
+#reader video {
+    display: block;
+    width: 100% !important;
+    height: 100% !important;
+    max-width: 100%;
+    max-height: none;
+    min-height: 0;
+    object-fit: cover;
+}
+
+#reader #qr-shaded-region,
+#reader__dashboard {
+    display: none !important;
+}
+
+#reader__scan_region img {
+    object-fit: contain;
+}
+
+@media (max-height: 520px) {
+    .scanner-overlay {
+        padding-bottom: 52px;
+    }
+
+    .scanner-camera-card {
+        height: 68vh;
+        height: 68dvh;
+        max-height: calc(100vh - 72px);
+        max-height: calc(100dvh - 72px);
+        min-height: min(220px, 56dvh);
+    }
+}
+
+/* =========================================
+   SARAN PENCARIAN PRODUK
+   Mengikuti daftar pencarian halaman utama.
+========================================= */
+
+.mk-search-results {
+    max-height: 300px;
+    overflow-y: auto;
+    margin-top: 7px;
+    overscroll-behavior: contain;
+}
+
+.mk-search-result {
+    display: block;
+    width: 100%;
+    padding: 12px 5px;
+    border: 0;
+    border-bottom: 1px solid #eee;
+    border-radius: 0;
+    background: #fff;
+    color: #222;
+    font: inherit;
+    font-size: 16px;
+    line-height: 1.4;
+    text-align: left;
+    cursor: pointer;
+}
+
+.mk-search-result:active {
+    background: #f0f0f0;
+}
+
+.mk-search-result-code {
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.mk-search-result-name {
+    font-weight: 400;
+}
+
+.mk-search-empty {
+    padding: 10px 5px;
+    color: #777;
+    font-size: 14px;
+}
+
+
+/* =========================================
+   KARTU HASIL DAN DATA TERSIMPAN
+========================================= */
+
+.mk-product-actions {
+    display: flex;
+    justify-content: flex-start;
+    margin-top: 7px;
+}
+
+.mk-calculate-link {
+    min-height: 32px;
+    padding: 3px 0;
+    border: 0;
+    background: transparent;
+    color: #1976d2;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    text-align: left;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.mk-calculate-link:active {
+    color: #0d47a1;
+}
+
+.mk-saved-section {
+    margin-top: 18px;
+}
+
+.mk-saved-section[hidden] {
+    display: none !important;
+}
+
+.mk-saved-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 0 2px 10px;
+}
+
+.mk-saved-heading h2 {
+    margin: 0;
+    color: #263746;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.mk-saved-heading span {
+    display: inline-flex;
+    min-width: 26px;
+    min-height: 26px;
+    align-items: center;
+    justify-content: center;
+    padding: 0 7px;
+    border-radius: 20px;
+    background: #e8eef4;
+    color: #405363;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.mk-saved-results {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.mk-saved-product-card {
+    position: relative;
+    border-left: 5px solid #d6dde3;
+    cursor: pointer;
+    touch-action: pan-y;
+    transition:
+        transform .18s ease,
+        opacity .18s ease,
+        background-color .18s ease;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.mk-saved-product-card.is-minus {
+    border-left-color: #d9363e;
+    background: #fff1f1;
+}
+
+.mk-saved-product-card.is-plus {
+    border-left-color: #239653;
+    background: #effaf3;
+}
+
+.mk-saved-product-card.is-match {
+    border-left-color: #aab5bf;
+    background: #f7f9fb;
+}
+
+.mk-saved-product-card.is-removing {
+    opacity: 0;
+    transform: translateX(-110%);
+}
+
+/* =========================================
+   FORM KALKULASI MENGAMBANG
+========================================= */
+
+.mk-modal-open {
+    overflow: hidden;
+}
+
+.mk-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 13000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow-y: auto;
+    padding: max(16px, env(safe-area-inset-top)) 12px max(16px, env(safe-area-inset-bottom));
+    background: rgba(15, 23, 42, .58);
+    overscroll-behavior: contain;
+}
+
+.mk-modal-overlay[hidden] {
+    display: none !important;
+}
+
+.mk-calc-dialog,
+.mk-confirm-dialog {
+    width: 100%;
+    max-width: 540px;
+    max-height: 88dvh;
+    overflow-y: auto;
+    padding: 19px;
+    border: 1px solid rgba(226, 232, 240, .9);
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 18px 55px rgba(15, 23, 42, .24);
+}
+
+.mk-modal-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.mk-modal-header h2,
+.mk-confirm-dialog h2 {
+    margin: 0;
+    color: #243746;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.mk-modal-product-info {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 10px 0 0;
+    padding: 10px 12px;
+    border: 1px solid #e1e6eb;
+    border-radius: 12px;
+    background: #fff;
+    color: #263746;
+}
+
+.mk-modal-product-top,
+.mk-modal-product-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-width: 0;
+}
+
+.mk-modal-product-code {
+    min-width: 0;
+    color: #263746;
+    font-size: 14px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.mk-modal-product-rack {
+    flex: 0 0 auto;
+    color: #405363;
+    font-size: 13px;
+}
+
+.mk-modal-product-divider {
+    height: 2px;
+    background: #87939c;
+}
+
+.mk-modal-product-name {
+    min-width: 0;
+    color: #263746;
+    font-size: 13px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.mk-modal-product-stock {
+    flex: 0 0 auto;
+    color: #263746;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.mk-modal-close {
+    display: inline-flex;
+    flex: 0 0 34px;
+    width: 34px;
+    height: 34px;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: #f0f3f6;
+    color: #465563;
+    font-size: 25px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.mk-calc-formula {
+    margin: 15px 0 10px;
+    color: #77838d;
+    font-size: 12px;
+    line-height: 1.45;
+}
+
+.mk-calc-input-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.mk-calc-field {
+    display: flex;
+    min-width: 0;
+    min-height: 68px;
+    align-items: center;
+    justify-content: center;
+    padding: 8px;
+    border: 1px solid #dfe5ea;
+    border-radius: 10px;
+    background: #fbfcfd;
+}
+
+.mk-calc-input {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    height: 39px;
+    padding: 4px 6px;
+    border: 1px solid #cbd5df;
+    border-radius: 7px;
+    background: #fff;
+    color: #172b3a;
+    font: inherit;
+    font-size: 17px;
+    font-weight: 600;
+    text-align: center;
+    outline: none;
+}
+
+.mk-calc-input:focus {
+    border-color: #1976d2;
+    box-shadow: 0 0 0 2px rgba(25, 118, 210, .12);
+}
+
+.mk-calc-input::placeholder {
+    color: #b5bec7;
+    font-weight: 400;
+}
+
+.mk-calc-output-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 9px;
+}
+
+.mk-calc-result-field {
+    min-height: 76px;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 9px;
+    border-color: #d8e2ea;
+    background: #f3f7fa;
+}
+
+.mk-calc-result-field:first-child {
+    border-color: #c7d9e8;
+    background: #edf5fb;
+}
+
+.mk-calc-value {
+    display: flex;
+    min-height: 38px;
+    align-items: center;
+    justify-content: center;
+    color: #253746;
+    font-size: 19px;
+    font-weight: 700;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+.mk-calc-result-field.is-match {
+    border-color: #b9ddc5;
+    background: #f0f8f2;
+}
+
+.mk-calc-result-field.is-match .mk-calc-value {
+    color: #237443;
+}
+
+.mk-calc-result-field.is-minus {
+    border-color: #f0b9b9;
+    background: #fff1f1;
+}
+
+.mk-calc-result-field.is-minus .mk-calc-value {
+    color: #c62828;
+}
+
+.mk-calc-result-field.is-plus {
+    border-color: #b9ddc5;
+    background: #effaf3;
+}
+
+.mk-calc-result-field.is-plus .mk-calc-value {
+    color: #237443;
+}
+
+.mk-save-button {
+    display: block;
+    width: 100%;
+    min-height: 46px;
+    margin-top: 10px;
+    padding: 10px 16px;
+    border: 0;
+    border-radius: 10px;
+    background: #1976d2;
+    color: #fff;
+    font: inherit;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 3px 8px rgba(25, 118, 210, .18);
+}
+
+.mk-save-button:active {
+    background: #125ca5;
+}
+
+/* =========================================
+   KONFIRMASI HAPUS DAN NOTIFIKASI
+========================================= */
+
+.mk-confirm-overlay {
+    z-index: 13100;
+}
+
+.mk-confirm-dialog {
+    max-width: 420px;
+}
+
+.mk-confirm-dialog p {
+    margin: 9px 0 18px;
+    color: #697783;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.mk-confirm-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 9px;
+}
+
+.mk-cancel-button,
+.mk-delete-button {
+    min-height: 40px;
+    padding: 8px 14px;
+    border: 0;
+    border-radius: 8px;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.mk-cancel-button {
+    background: #edf1f4;
+    color: #344452;
+}
+
+.mk-delete-button {
+    background: #d9363e;
+    color: #fff;
+}
+
+.mk-toast {
+    position: fixed;
+    right: 16px;
+    bottom: max(20px, env(safe-area-inset-bottom));
+    left: 16px;
+    z-index: 14000;
+    width: fit-content;
+    max-width: calc(100% - 32px);
+    margin: 0 auto;
+    padding: 11px 16px;
+    border-radius: 10px;
+    background: #263746;
+    color: #fff;
+    font-size: 13px;
+    line-height: 1.4;
+    text-align: center;
+    box-shadow: 0 5px 18px rgba(15, 23, 42, .2);
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity .18s ease, transform .18s ease;
+}
+
+.mk-toast[hidden] {
+    display: none !important;
+}
+
+.mk-toast.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+@media (max-width: 420px) {
+    .mk-product-result {
+        padding: 13px 12px;
+    }
+
+    .mk-product-bottom {
+        gap: 8px;
+    }
+
+    .mk-calc-dialog,
+    .mk-confirm-dialog {
+        padding: 15px;
+        border-radius: 15px;
+    }
+
+    .mk-calc-field {
+        min-height: 72px;
+        padding: 7px;
+    }
+
+    .mk-calc-label {
+        font-size: 11px;
+    }
+
+    .mk-calc-input {
+        height: 37px;
+        font-size: 16px;
+    }
+}
