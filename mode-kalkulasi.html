@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0">
+
+    <title>Mode Kalkulasi</title>
+
+    <link
+        rel="stylesheet"
+        href="css/mode-kalkulasi.css">
+
+</head>
+
+<body>
+
+<header class="mk-header">
+
+    <div class="mk-header-inner">
+
+        <button
+            id="btnBack"
+            class="mk-back-button"
+            type="button"
+            aria-label="Kembali">
+            ‹
+        </button>
+
+        <h1>Mode Kalkulasi</h1>
+
+        <div class="mk-header-spacer"></div>
+
+    </div>
+
+</header>
+
+<main class="mk-container">
+
+    <section
+        class="mk-control-card"
+        aria-label="Kontrol Mode Kalkulasi">
+
+        <div class="mk-top-controls">
+
+            <div class="mk-rak-field" id="mkRakField">
+
+                <input
+                    id="inputKode"
+                    class="mk-code-input"
+                    type="text"
+                    placeholder="T001"
+                    autocomplete="off"
+                    aria-label="Pilih rak"
+                    aria-haspopup="listbox"
+                    aria-expanded="false">
+
+                <div
+                    id="mkRakList"
+                    class="mk-rak-list"
+                    role="listbox"
+                    aria-label="Daftar rak"
+                    hidden>
+                </div>
+
+            </div>
+
+            <label
+                class="mk-toggle-control"
+                for="toggleHiddenCopy">
+
+                <span>Hidden Copy</span>
+
+                <span class="mk-switch">
+
+                    <input
+                        id="toggleHiddenCopy"
+                        type="checkbox"
+                        checked>
+
+                    <span class="mk-slider" aria-hidden="true"></span>
+
+                </span>
+
+            </label>
+
+        </div>
+
+        <div class="mk-search-row">
+
+            <div class="mk-search-wrap">
+
+                <input
+                    id="inputSearch"
+                    class="mk-search-input"
+                    type="text"
+                    placeholder="🔎 Cari barcode / nama produk..."
+                    autocomplete="off"
+                    aria-label="Cari barcode atau nama produk">
+
+            </div>
+
+            <button
+                id="btnScan"
+                class="mk-scan-button"
+                type="button"
+                aria-label="Scan barcode">
+
+                <span
+                    class="mk-scan-icon"
+                    aria-hidden="true">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </span>
+
+                <span>Scan</span>
+
+            </button>
+
+        </div>
+
+        <div
+            id="mkItemInfo"
+            class="mk-item-info"
+            aria-live="polite">
+            Showing 0 of 0 item
+        </div>
+
+        <div
+            id="mkSearchResults"
+            class="mk-search-results"
+            aria-label="Saran hasil pencarian"
+            aria-live="polite">
+        </div>
+
+    </section>
+
+    <section
+        id="mkProductResults"
+        class="mk-product-results"
+        aria-label="Hasil produk"
+        aria-live="polite">
+    </section>
+
+    <section
+        id="mkSavedSection"
+        class="mk-saved-section"
+        aria-label="Data produk tersimpan"
+        hidden>
+
+        <div class="mk-saved-heading">
+            <h2>Data tersimpan</h2>
+            <span id="mkSavedCount">0</span>
+        </div>
+
+        <div
+            id="mkSavedResults"
+            class="mk-saved-results">
+        </div>
+
+    </section>
+
+</main>
+
+<div
+    id="mkCalcModal"
+    class="mk-modal-overlay"
+    aria-hidden="true"
+    hidden>
+
+    <section
+        class="mk-calc-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="mkCalcTitle">
+
+        <header class="mk-modal-header">
+            <div>
+                <h2 id="mkCalcTitle">Perhitungan stok fisik</h2>
+                <div id="mkCalcProductInfo" class="mk-modal-product-info" aria-label="Detail produk"></div>
+            </div>
+
+            <button
+                id="mkCloseCalc"
+                class="mk-modal-close"
+                type="button"
+                aria-label="Tutup perhitungan">
+                ×
+            </button>
+        </header>
+
+        <p class="mk-calc-formula">
+            (Isi krtn × Krtn) + Pcs · Selisih = Total − Stok sistem
+        </p>
+
+        <div class="mk-calc-input-grid">
+            <div class="mk-calc-field">
+                <input
+                    id="mkInputIsi" aria-label="Isi karton atau pack"
+                    class="mk-calc-input"
+                    type="number"
+                    min="0"
+                    step="1"
+                    inputmode="numeric"
+                    autocomplete="off"
+                    placeholder="0">
+            </div>
+
+            <div class="mk-calc-field">
+                <input
+                    id="mkInputKarton" aria-label="Jumlah karton atau pack"
+                    class="mk-calc-input"
+                    type="number"
+                    min="0"
+                    step="1"
+                    inputmode="numeric"
+                    autocomplete="off"
+                    placeholder="0">
+            </div>
+
+            <div class="mk-calc-field">
+                <input
+                    id="mkInputPcs" aria-label="Jumlah pcs"
+                    class="mk-calc-input"
+                    type="number"
+                    min="0"
+                    step="1"
+                    inputmode="numeric"
+                    autocomplete="off"
+                    placeholder="0">
+            </div>
+        </div>
+
+        <div class="mk-calc-output-grid">
+            <div class="mk-calc-field mk-calc-result-field">
+                <span class="mk-calc-label">Total fisik</span>
+                <output id="mkOutputTotal" class="mk-calc-value">—</output>
+            </div>
+
+            <div
+                id="mkSelisihField"
+                class="mk-calc-field mk-calc-result-field">
+                <span class="mk-calc-label">Selisih</span>
+                <output id="mkOutputSelisih" class="mk-calc-value">—</output>
+            </div>
+        </div>
+
+        <button
+            id="mkSaveCalculation"
+            class="mk-save-button"
+            type="button">
+            Simpan
+        </button>
+
+    </section>
+
+</div>
+
+<div
+    id="mkConfirmModal"
+    class="mk-modal-overlay mk-confirm-overlay"
+    aria-hidden="true"
+    hidden>
+
+    <section
+        class="mk-confirm-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="mkConfirmTitle">
+
+        <h2 id="mkConfirmTitle">Hapus semua data tersimpan?</h2>
+        <p>Semua kartu produk yang sudah disimpan akan dihapus.</p>
+
+        <div class="mk-confirm-actions">
+            <button
+                id="mkCancelClear"
+                class="mk-cancel-button"
+                type="button">
+                Batal
+            </button>
+
+            <button
+                id="mkConfirmClear"
+                class="mk-delete-button"
+                type="button">
+                Ya, hapus
+            </button>
+        </div>
+
+    </section>
+
+</div>
+
+<div
+    id="mkToast"
+    class="mk-toast"
+    role="status"
+    aria-live="polite"
+    hidden>
+</div>
+
+<div
+    id="scannerArea"
+    class="scanner-overlay"
+    aria-hidden="true"
+    hidden>
+
+    <section
+        id="scannerPanel"
+        class="scanner-camera-card"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Pemindai barcode">
+
+        <div id="reader" class="scanner-reader"></div>
+
+        <button
+            id="btnTorch"
+            class="scan-torch-button"
+            type="button"
+            title="Senter"
+            aria-label="Aktifkan senter">
+        </button>
+
+    </section>
+
+</div>
+
+<script src="https://unpkg.com/html5-qrcode"></script>
+<script src="js/mode-kalkulasi.js"></script>
+
+</body>
+
+</html>
