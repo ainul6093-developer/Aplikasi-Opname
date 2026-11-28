@@ -368,12 +368,57 @@ body {
     gap: 12px;
 }
 
+.mk-product-code-group {
+    display: flex;
+    flex: 1 1 auto;
+    min-width: 0;
+    align-items: center;
+    gap: 7px;
+}
+
 .mk-product-code {
     min-width: 0;
     color: #171717;
     font-size: clamp(16px, 3.8vw, 22px);
     font-weight: 700;
     overflow-wrap: anywhere;
+}
+
+.mk-copy-code-button {
+    display: inline-flex;
+    flex: 0 0 30px;
+    width: 30px;
+    height: 30px;
+    align-items: center;
+    justify-content: center;
+    padding: 5px;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: #52616d;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.mk-copy-code-button svg {
+    display: block;
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.9;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.mk-copy-code-button:active:not(:disabled) {
+    background: #e8eef4;
+    color: #1976d2;
+}
+
+.mk-copy-code-button:disabled {
+    opacity: .38;
+    cursor: not-allowed;
 }
 
 .mk-product-rack {
@@ -621,19 +666,26 @@ body {
 
 .mk-product-actions {
     display: flex;
+    align-items: center;
     justify-content: flex-start;
+    flex-wrap: wrap;
+    gap: 10px;
+    min-height: 32px;
     margin-top: 7px;
 }
 
 .mk-calculate-link {
+    display: inline-flex;
     min-height: 32px;
-    padding: 3px 0;
+    align-items: center;
+    padding: 0;
     border: 0;
     background: transparent;
     color: #1976d2;
     font: inherit;
     font-size: 15px;
     font-weight: 700;
+    line-height: 1.2;
     text-align: left;
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
@@ -641,6 +693,28 @@ body {
 
 .mk-calculate-link:active {
     color: #0d47a1;
+}
+
+.mk-saved-difference {
+    display: inline-flex;
+    min-height: 32px;
+    align-items: center;
+    color: #34424d;
+    font-size: 15px;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+.mk-saved-difference.is-minus {
+    color: #c62828;
+}
+
+.mk-saved-difference.is-plus {
+    color: #237a45;
+}
+
+.mk-saved-difference.is-match {
+    color: #52616d;
 }
 
 .mk-saved-section {
@@ -711,6 +785,11 @@ body {
 .mk-saved-product-card.is-match {
     border-left-color: #aab5bf;
     background: #f7f9fb;
+}
+
+.mk-saved-product-card.is-copied {
+    border-left-color: #65717b;
+    background: #d2d7dc;
 }
 
 .mk-saved-product-card.is-removing {
