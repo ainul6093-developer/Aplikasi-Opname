@@ -59,10 +59,6 @@
 
             <div class="rak-filter">
 
-                <span class="rak-label">
-                    Rak
-                </span>
-
                 <button
                     id="btnRakFilter"
                     class="rak-filter-button"
@@ -78,6 +74,27 @@
 
                 </button>
 
+                <div class="single-rak-filter" id="singleRakFilter">
+
+                    <input
+                        id="inputRakTunggal"
+                        class="single-rak-input"
+                        type="text"
+                        placeholder="T001"
+                        autocomplete="off"
+                        aria-label="Filter satu rak"
+                        aria-haspopup="listbox"
+                        aria-expanded="false">
+
+                    <div
+                        id="singleRakList"
+                        class="single-rak-list"
+                        role="listbox"
+                        aria-label="Daftar satu rak"
+                        hidden>
+                    </div>
+
+                </div>
 
                 <!-- POPUP FILTER RAK -->
 
