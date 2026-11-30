@@ -22,6 +22,8 @@ let dataKalkulasiTersimpan = bacaDataKalkulasiTersimpan();
 let kodeProdukTersalin = bacaKodeProdukTersalin();
 let produkSedangDihitung = null;
 let toastTimer = null;
+let undoTimer = null;
+let pendingDeletion = null;
 let pointerGeserKartu = null;
 let ketukanKartuTerakhir = null;
 
@@ -47,6 +49,9 @@ const calcOutputSelisih = document.getElementById("mkOutputSelisih");
 const calcSelisihField = document.getElementById("mkSelisihField");
 const confirmModal = document.getElementById("mkConfirmModal");
 const toast = document.getElementById("mkToast");
+const undoToast = document.getElementById("mkUndoToast");
+const undoMessage = document.getElementById("mkUndoMessage");
+const undoAction = document.getElementById("mkUndoAction");
 
 // =========================================
 // NAVIGASI KEMBALI
@@ -462,15 +467,6 @@ function simpanKodeProdukTersalin() {
     }
 }
 
-function perbaruiTampilanKodeTersalin() {
-    savedResults.querySelectorAll(".mk-saved-product-card").forEach(function (kartu) {
-        const sudahDisalin = toggleHiddenCopy.checked &&
-            kodeProdukTersalin.has(String(kartu.dataset.kode));
-
-        kartu.classList.toggle("is-copied", sudahDisalin);
-    });
-}
-
 async function salinTeksKeClipboard(teks) {
     if (navigator.clipboard && window.isSecureContext) {
         try {
@@ -502,28 +498,17 @@ async function salinTeksKeClipboard(teks) {
 }
 
 async function salinKodeProduk(tombol) {
-    if (!toggleHiddenCopy.checked) {
-        tampilkanToast("Aktifkan Hidden Copy untuk menyalin kode.");
-        return;
-    }
-
     const kode = String(tombol.dataset.kode || "").trim();
     if (!kode) return;
 
     const berhasil = await salinTeksKeClipboard(kode);
-
-    if (!berhasil) {
-        tampilkanToast("Kode tidak dapat disalin. Periksa izin clipboard browser.");
-        return;
-    }
+    if (!berhasil || !toggleHiddenCopy.checked) return;
 
     kodeProdukTersalin.add(kode);
     simpanKodeProdukTersalin();
 
     const kartu = tombol.closest(".mk-saved-product-card");
     if (kartu) kartu.classList.add("is-copied");
-
-    tampilkanToast("Kode barcode berhasil disalin.");
 }
 
 function buatTombolSalinKode(kode) {
@@ -532,11 +517,8 @@ function buatTombolSalinKode(kode) {
     tombol.className = "mk-copy-code-button";
     tombol.dataset.action = "copy-code";
     tombol.dataset.kode = String(kode ?? "");
-    tombol.disabled = !toggleHiddenCopy.checked;
     tombol.setAttribute("aria-label", "Salin barcode " + String(kode ?? ""));
-    tombol.title = toggleHiddenCopy.checked
-        ? "Salin barcode"
-        : "Aktifkan Hidden Copy untuk menyalin";
+    tombol.title = "Salin barcode";
 
     const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     svg.setAttribute("viewBox", "0 0 24 24");
@@ -601,7 +583,7 @@ function buatKartuProduk(produk, dataTersimpan) {
     const kodeProduk = String(item.KODE ?? "").trim();
     const kartu = document.createElement("article");
 
-    kartu.className = "mk-product-result";
+    kartu.className = "mk-product-result mk-lookup-product-card";
     kartu.dataset.kode = kodeProduk;
     kartu.dataset.stokSistem = String(item.STOK ?? "");
 
@@ -630,7 +612,7 @@ function buatKartuProduk(produk, dataTersimpan) {
 
     const stok = document.createElement("strong");
     stok.className = "mk-product-stock";
-    stok.textContent = "Stok sistem: " + formatJumlah(item.STOK);
+    stok.textContent = "Stok : " + formatJumlah(item.STOK);
 
     barisBawah.append(nama, stok);
 
@@ -678,10 +660,35 @@ function bukaFormPerhitungan(produk) {
     const kode = String(item.KODE ?? "").trim();
     const dataLama = cariDataTersimpan(kode);
 
-    calcProductInfo.textContent =
-        String(item.KODE ?? "-") + " · " +
-        String(item.NAMA ?? "-") + " · Stok sistem: " +
-        formatJumlah(item.STOK);
+    const barisAtas = document.createElement("div");
+    barisAtas.className = "mk-modal-product-top";
+
+    const kodeProduk = document.createElement("strong");
+    kodeProduk.className = "mk-modal-product-code";
+    kodeProduk.textContent = String(item.KODE ?? "-");
+
+    const rakProduk = document.createElement("span");
+    rakProduk.className = "mk-modal-product-rack";
+    rakProduk.textContent = String(item.RAK ?? produk.rakAsli ?? "-");
+
+    barisAtas.append(kodeProduk, rakProduk);
+
+    const garisProduk = document.createElement("div");
+    garisProduk.className = "mk-modal-product-divider";
+
+    const barisBawah = document.createElement("div");
+    barisBawah.className = "mk-modal-product-bottom";
+
+    const namaProduk = document.createElement("span");
+    namaProduk.className = "mk-modal-product-name";
+    namaProduk.textContent = String(item.NAMA ?? "-");
+
+    const stokProduk = document.createElement("strong");
+    stokProduk.className = "mk-modal-product-stock";
+    stokProduk.textContent = "Stok : " + formatJumlah(item.STOK);
+
+    barisBawah.append(namaProduk, stokProduk);
+    calcProductInfo.replaceChildren(barisAtas, garisProduk, barisBawah);
 
     calcInputIsi.value = dataLama ? String(dataLama.isi) : "";
     calcInputKarton.value = dataLama ? String(dataLama.karton) : "";
@@ -807,6 +814,8 @@ function simpanPerhitunganAktif() {
         return;
     }
 
+    if (pendingDeletion && !selesaikanPenghapusanTertunda()) return;
+
     const dataBaru = {
         barcode: kode,
         nama: String(item.NAMA ?? "-"),
@@ -857,9 +866,11 @@ function buatKartuTersimpan(data) {
     kartu.dataset.selisih = data.selisih === null ? "" : String(data.selisih);
 
     const kelas = kelasSelisih(data.selisih);
-    if (kelas) kartu.classList.add(kelas);
+    if (kelas && kelas !== "is-match") {
+        kartu.classList.add(kelas);
+    }
 
-    if (toggleHiddenCopy.checked && kodeProdukTersalin.has(String(data.barcode))) {
+    if (kodeProdukTersalin.has(String(data.barcode))) {
         kartu.classList.add("is-copied");
     }
 
@@ -893,7 +904,7 @@ function buatKartuTersimpan(data) {
 
     const stok = document.createElement("strong");
     stok.className = "mk-product-stock";
-    stok.textContent = "Stok sistem: " + formatJumlah(data.stokSistem);
+    stok.textContent = "Stok : " + formatJumlah(data.stokSistem);
 
     barisBawah.append(nama, stok);
 
@@ -910,6 +921,11 @@ function buatKartuTersimpan(data) {
         "aria-label",
         "Buka atau edit perhitungan " + String(data.nama ?? "produk")
     );
+
+    const teksTotalFisik = document.createElement("span");
+    teksTotalFisik.className = "mk-saved-total";
+    teksTotalFisik.textContent =
+        "Total Fisik : " + formatJumlah(data.totalFisik);
 
     const nilaiSelisih =
         data.selisih === null || data.selisih === undefined || data.selisih === ""
@@ -933,7 +949,7 @@ function buatKartuTersimpan(data) {
         teksSelisih.textContent = "Selisih: —";
     }
 
-    aksi.append(tombolHitung, teksSelisih);
+    aksi.append(tombolHitung, teksSelisih, teksTotalFisik);
     kartu.append(barisAtas, garis, barisBawah, aksi);
 
     return kartu;
@@ -973,44 +989,110 @@ function tutupKonfirmasiHapusSemua() {
     }
 }
 
-function hapusSemuaDataTersimpan() {
-    const dataLama = dataKalkulasiTersimpan;
-    dataKalkulasiTersimpan = [];
+function sembunyikanUndoToast() {
+    clearTimeout(undoTimer);
+    undoTimer = null;
+    undoToast.hidden = true;
+}
 
-    if (!simpanDataKalkulasi()) {
-        dataKalkulasiTersimpan = dataLama;
+function tampilkanUndoToast(pesan) {
+    undoMessage.textContent = pesan;
+    undoToast.hidden = false;
+}
+
+function mulaiPenghapusanTertunda(dataTerhapus, pesan) {
+    if (!Array.isArray(dataTerhapus) || dataTerhapus.length === 0) {
         return;
     }
 
-    kodeProdukTersalin.clear();
-    simpanKodeProdukTersalin();
+    if (!pendingDeletion) {
+        pendingDeletion = {
+            dataSebelum: dataKalkulasiTersimpan.slice(),
+            kodeTersalinSebelum: new Set(kodeProdukTersalin),
+            kodeTerhapus: new Set()
+        };
+    }
 
+    dataTerhapus.forEach(function (data) {
+        pendingDeletion.kodeTerhapus.add(String(data.barcode));
+    });
+
+    clearTimeout(undoTimer);
+    tampilkanUndoToast(pesan);
+
+    undoTimer = setTimeout(function () {
+        selesaikanPenghapusanTertunda();
+    }, 3000);
+}
+
+function urungkanPenghapusan() {
+    if (!pendingDeletion) return;
+
+    clearTimeout(undoTimer);
+
+    dataKalkulasiTersimpan = pendingDeletion.dataSebelum;
+    kodeProdukTersalin = pendingDeletion.kodeTersalinSebelum;
+    pendingDeletion = null;
+
+    sembunyikanUndoToast();
+    renderDataKalkulasiTersimpan();
+}
+
+function selesaikanPenghapusanTertunda() {
+    if (!pendingDeletion) return true;
+
+    const penghapusan = pendingDeletion;
+    pendingDeletion = null;
+    sembunyikanUndoToast();
+
+    if (!simpanDataKalkulasi()) {
+        dataKalkulasiTersimpan = penghapusan.dataSebelum;
+        kodeProdukTersalin = penghapusan.kodeTersalinSebelum;
+        renderDataKalkulasiTersimpan();
+        return false;
+    }
+
+    penghapusan.kodeTerhapus.forEach(function (kode) {
+        kodeProdukTersalin.delete(kode);
+    });
+
+    simpanKodeProdukTersalin();
+    renderDataKalkulasiTersimpan();
+    return true;
+}
+
+function hapusSemuaDataTersimpan() {
+    const dataTerhapus = dataKalkulasiTersimpan.slice();
+    if (dataTerhapus.length === 0) return;
+
+    mulaiPenghapusanTertunda(
+        dataTerhapus,
+        "Semua data dihapus."
+    );
+
+    dataKalkulasiTersimpan = [];
     renderDataKalkulasiTersimpan();
     tutupKonfirmasiHapusSemua();
-    tampilkanToast("Semua data tersimpan telah dihapus.");
 }
 
 function hapusSatuDataTersimpan(kode, kartu) {
-    const dataLama = dataKalkulasiTersimpan;
+    const dataTerhapus = cariDataTersimpan(kode);
+    if (!dataTerhapus) return;
+
+    mulaiPenghapusanTertunda(
+        [dataTerhapus],
+        "1 produk dihapus."
+    );
+
     dataKalkulasiTersimpan = dataKalkulasiTersimpan.filter(function (data) {
         return String(data.barcode) !== String(kode);
     });
-
-    if (!simpanDataKalkulasi()) {
-        dataKalkulasiTersimpan = dataLama;
-        return;
-    }
-
-    kodeProdukTersalin.delete(String(kode));
-    simpanKodeProdukTersalin();
 
     kartu.classList.add("is-removing");
 
     setTimeout(function () {
         renderDataKalkulasiTersimpan();
     }, 180);
-
-    tampilkanToast("Kartu produk dihapus.");
 }
 
 productResults.addEventListener("click", function (event) {
@@ -1110,13 +1192,17 @@ document.addEventListener("pointerup", function (event) {
             event.clientY - ketukanKartuTerakhir.y) <= 36;
 
     if (ketukanSama) {
-        if (toggleHiddenCopy.checked && kodeProdukTersalin.has(gesture.kode)) {
+        const sudahDitandai = kodeProdukTersalin.has(gesture.kode);
+
+        if (sudahDitandai) {
             kodeProdukTersalin.delete(gesture.kode);
-            simpanKodeProdukTersalin();
             gesture.kartu.classList.remove("is-copied");
-            tampilkanToast("Tampilan kartu dikembalikan.");
+        } else {
+            kodeProdukTersalin.add(gesture.kode);
+            gesture.kartu.classList.add("is-copied");
         }
 
+        simpanKodeProdukTersalin();
         ketukanKartuTerakhir = null;
         return;
     }
@@ -1143,24 +1229,42 @@ savedResults.addEventListener("contextmenu", function (event) {
     }
 });
 
-toggleHiddenCopy.addEventListener("change", function () {
-    if (!toggleHiddenCopy.checked) {
-        kodeProdukTersalin.clear();
-        simpanKodeProdukTersalin();
-    }
-
-    savedResults.querySelectorAll('[data-action="copy-code"]').forEach(function (tombol) {
-        tombol.disabled = !toggleHiddenCopy.checked;
-        tombol.title = toggleHiddenCopy.checked
-            ? "Salin barcode"
-            : "Aktifkan Hidden Copy untuk menyalin";
-    });
-
-    perbaruiTampilanKodeTersalin();
-});
+const timerCaretInput = new WeakMap();
 
 [calcInputIsi, calcInputKarton, calcInputPcs].forEach(function (input) {
-    input.addEventListener("input", hitungFormPerhitungan);
+    function tampilkanCaretSementara() {
+        input.classList.remove("is-caret-hidden");
+        clearTimeout(timerCaretInput.get(input));
+    }
+
+    input.addEventListener("input", function () {
+        hitungFormPerhitungan();
+        tampilkanCaretSementara();
+
+        const timer = setTimeout(function () {
+            if (document.activeElement === input) {
+                input.classList.add("is-caret-hidden");
+            }
+        }, 2000);
+
+        timerCaretInput.set(input, timer);
+    });
+
+    // Pilih seluruh angka agar pengguna bisa langsung menggantinya.
+    input.addEventListener("focus", function () {
+        tampilkanCaretSementara();
+        this.select();
+    });
+
+    input.addEventListener("click", function () {
+        tampilkanCaretSementara();
+        this.select();
+    });
+
+    input.addEventListener("blur", function () {
+        clearTimeout(timerCaretInput.get(input));
+        input.classList.remove("is-caret-hidden");
+    });
 });
 
 document.getElementById("mkCloseCalc").addEventListener(
@@ -1188,6 +1292,8 @@ document.getElementById("mkConfirmClear").addEventListener(
     "click",
     hapusSemuaDataTersimpan
 );
+
+undoAction.addEventListener("click", urungkanPenghapusan);
 
 confirmModal.addEventListener("click", function (event) {
     if (event.target === confirmModal) {
