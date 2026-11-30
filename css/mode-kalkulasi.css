@@ -361,6 +361,10 @@ body {
     box-shadow: 0 2px 8px rgba(0, 0, 0, .07);
 }
 
+.mk-lookup-product-card {
+    border-bottom: 4px solid #258552;
+}
+
 .mk-product-top {
     display: flex;
     align-items: center;
@@ -453,7 +457,7 @@ body {
 .mk-product-stock {
     flex: 0 0 auto;
     color: #333;
-    font-size: clamp(13px, 3.1vw, 16px);
+    font-size: clamp(14px, 3.2vw, 17px);
     font-weight: 700;
     text-align: right;
     white-space: nowrap;
@@ -695,12 +699,14 @@ body {
     color: #0d47a1;
 }
 
-.mk-saved-difference {
+.mk-saved-difference,
+.mk-saved-total {
     display: inline-flex;
     min-height: 32px;
     align-items: center;
     color: #34424d;
-    font-size: 15px;
+    font-size: 14px;
+    font-weight: 600;
     line-height: 1.2;
     white-space: nowrap;
 }
@@ -762,7 +768,7 @@ body {
 
 .mk-saved-product-card {
     position: relative;
-    border-left: 5px solid #d6dde3;
+    border-left: 5px solid transparent;
     cursor: pointer;
     touch-action: pan-y;
     transition:
@@ -774,22 +780,17 @@ body {
 
 .mk-saved-product-card.is-minus {
     border-left-color: #d9363e;
-    background: #fff1f1;
+    background: #f0c9cb;
 }
 
 .mk-saved-product-card.is-plus {
-    border-left-color: #239653;
-    background: #effaf3;
-}
-
-.mk-saved-product-card.is-match {
-    border-left-color: #aab5bf;
-    background: #f7f9fb;
+    border-left-color: #258552;
+    background: #c8e2d3;
 }
 
 .mk-saved-product-card.is-copied {
-    border-left-color: #65717b;
-    background: #d2d7dc;
+    border-left-color: #56636e;
+    background: #c4cbd2;
 }
 
 .mk-saved-product-card.is-removing {
@@ -818,6 +819,11 @@ body {
     overscroll-behavior: contain;
 }
 
+#mkCalcModal {
+    align-items: flex-start;
+    padding-top: max(12px, env(safe-area-inset-top));
+}
+
 .mk-modal-overlay[hidden] {
     display: none !important;
 }
@@ -837,7 +843,7 @@ body {
 
 .mk-modal-header {
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     justify-content: space-between;
     gap: 12px;
 }
@@ -853,9 +859,10 @@ body {
 
 .mk-modal-product-info {
     display: flex;
+    width: 100%;
     flex-direction: column;
     gap: 8px;
-    margin: 10px 0 0;
+    margin: 12px 0 14px;
     padding: 10px 12px;
     border: 1px solid #e1e6eb;
     border-radius: 12px;
@@ -894,7 +901,7 @@ body {
 .mk-modal-product-name {
     min-width: 0;
     color: #263746;
-    font-size: 13px;
+    font-size: 14px;
     line-height: 1.4;
     overflow-wrap: anywhere;
 }
@@ -902,7 +909,7 @@ body {
 .mk-modal-product-stock {
     flex: 0 0 auto;
     color: #263746;
-    font-size: 13px;
+    font-size: 14px;
     white-space: nowrap;
 }
 
@@ -923,13 +930,6 @@ body {
     cursor: pointer;
 }
 
-.mk-calc-formula {
-    margin: 15px 0 10px;
-    color: #77838d;
-    font-size: 12px;
-    line-height: 1.45;
-}
-
 .mk-calc-input-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -948,6 +948,29 @@ body {
     background: #fbfcfd;
 }
 
+.mk-calc-input-field {
+    min-height: 104px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 9px;
+}
+
+.mk-calc-input-label {
+    display: flex;
+    width: 100%;
+    min-height: 30px;
+    align-items: center;
+    justify-content: center;
+    color: #465563;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.2;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
 .mk-calc-input {
     display: block;
     width: 100%;
@@ -959,10 +982,15 @@ body {
     background: #fff;
     color: #172b3a;
     font: inherit;
-    font-size: 17px;
-    font-weight: 600;
+    font-size: 19px;
+    font-weight: 700;
     text-align: center;
     outline: none;
+    caret-color: #172b3a;
+}
+
+.mk-calc-input.is-caret-hidden {
+    caret-color: transparent;
 }
 
 .mk-calc-input:focus {
@@ -983,9 +1011,10 @@ body {
 }
 
 .mk-calc-result-field {
-    min-height: 76px;
+    min-height: 82px;
     flex-direction: column;
-    justify-content: space-between;
+    align-items: center;
+    justify-content: center;
     gap: 8px;
     padding: 9px;
     border-color: #d8e2ea;
@@ -997,13 +1026,27 @@ body {
     background: #edf5fb;
 }
 
+.mk-calc-label {
+    display: flex;
+    width: 100%;
+    min-height: 22px;
+    align-items: center;
+    justify-content: center;
+    color: #465563;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.2;
+    text-align: center;
+}
+
 .mk-calc-value {
     display: flex;
+    width: 100%;
     min-height: 38px;
     align-items: center;
     justify-content: center;
     color: #253746;
-    font-size: 19px;
+    font-size: 22px;
     font-weight: 700;
     text-align: center;
     overflow-wrap: anywhere;
@@ -1135,6 +1178,43 @@ body {
     transform: translateY(0);
 }
 
+.mk-undo-toast {
+    position: fixed;
+    right: 16px;
+    bottom: max(20px, env(safe-area-inset-bottom));
+    left: 16px;
+    z-index: 14100;
+    display: flex;
+    width: min(440px, calc(100% - 32px));
+    min-height: 58px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin: 0 auto;
+    padding: 10px 16px;
+    border-radius: 10px;
+    background: #171c20;
+    color: #fff;
+    box-shadow: 0 5px 18px rgba(15, 23, 42, .25);
+}
+
+.mk-undo-toast[hidden] {
+    display: none !important;
+}
+
+.mk-undo-toast button {
+    flex: 0 0 auto;
+    min-height: 38px;
+    padding: 6px 8px;
+    border: 0;
+    background: transparent;
+    color: #28b46b;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
 @media (max-width: 420px) {
     .mk-product-result {
         padding: 13px 12px;
@@ -1155,12 +1235,23 @@ body {
         padding: 7px;
     }
 
+    .mk-calc-input-field {
+        min-height: 100px;
+        padding: 7px;
+        gap: 6px;
+    }
+
+    .mk-calc-input-label {
+        min-height: 32px;
+        font-size: 12.5px;
+    }
+
     .mk-calc-label {
-        font-size: 11px;
+        font-size: 13px;
     }
 
     .mk-calc-input {
         height: 37px;
-        font-size: 16px;
+        font-size: 17px;
     }
 }
