@@ -181,10 +181,7 @@
         aria-labelledby="mkCalcTitle">
 
         <header class="mk-modal-header">
-            <div>
-                <h2 id="mkCalcTitle">Perhitungan stok fisik</h2>
-                <div id="mkCalcProductInfo" class="mk-modal-product-info" aria-label="Detail produk"></div>
-            </div>
+            <h2 id="mkCalcTitle">Perhitungan Stok Fisik</h2>
 
             <button
                 id="mkCloseCalc"
@@ -195,44 +192,58 @@
             </button>
         </header>
 
-        <p class="mk-calc-formula">
-            (Isi krtn × Krtn) + Pcs · Selisih = Total − Stok sistem
-        </p>
+        <div
+            id="mkCalcProductInfo"
+            class="mk-modal-product-info"
+            aria-label="Detail produk">
+        </div>
 
         <div class="mk-calc-input-grid">
-            <div class="mk-calc-field">
+            <div class="mk-calc-field mk-calc-input-field">
+                <label class="mk-calc-input-label" for="mkInputIsi">
+                    Isi krtn / pck
+                </label>
                 <input
-                    id="mkInputIsi" aria-label="Isi karton atau pack"
+                    id="mkInputIsi"
                     class="mk-calc-input"
-                    type="number"
-                    min="0"
-                    step="1"
+                    type="text"
                     inputmode="numeric"
+                    pattern="[0-9]*"
                     autocomplete="off"
+                    spellcheck="false"
+                    aria-label="Isi karton atau pack"
                     placeholder="0">
             </div>
 
-            <div class="mk-calc-field">
+            <div class="mk-calc-field mk-calc-input-field">
+                <label class="mk-calc-input-label" for="mkInputKarton">
+                    Jumlah krtn / pck
+                </label>
                 <input
-                    id="mkInputKarton" aria-label="Jumlah karton atau pack"
+                    id="mkInputKarton"
                     class="mk-calc-input"
-                    type="number"
-                    min="0"
-                    step="1"
+                    type="text"
                     inputmode="numeric"
+                    pattern="[0-9]*"
                     autocomplete="off"
+                    spellcheck="false"
+                    aria-label="Jumlah karton atau pack"
                     placeholder="0">
             </div>
 
-            <div class="mk-calc-field">
+            <div class="mk-calc-field mk-calc-input-field">
+                <label class="mk-calc-input-label" for="mkInputPcs">
+                    Pcs
+                </label>
                 <input
-                    id="mkInputPcs" aria-label="Jumlah pcs"
+                    id="mkInputPcs"
                     class="mk-calc-input"
-                    type="number"
-                    min="0"
-                    step="1"
+                    type="text"
                     inputmode="numeric"
+                    pattern="[0-9]*"
                     autocomplete="off"
+                    spellcheck="false"
+                    aria-label="Jumlah pcs"
                     placeholder="0">
             </div>
         </div>
@@ -303,6 +314,23 @@
     role="status"
     aria-live="polite"
     hidden>
+</div>
+
+<div
+    id="mkUndoToast"
+    class="mk-undo-toast"
+    role="status"
+    aria-live="polite"
+    hidden>
+
+    <span id="mkUndoMessage">Data produk dihapus.</span>
+
+    <button
+        id="mkUndoAction"
+        type="button">
+        URUNGKAN
+    </button>
+
 </div>
 
 <div
