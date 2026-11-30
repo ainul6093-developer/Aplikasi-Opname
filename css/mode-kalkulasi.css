@@ -362,7 +362,76 @@ body {
 }
 
 .mk-lookup-product-card {
-    border-bottom: 4px solid #258552;
+    position: relative;
+    overflow: hidden;
+    border: 2px solid #258552;
+    padding-bottom: 20px;
+    box-shadow:
+        0 2px 8px rgba(0, 0, 0, .07),
+        0 0 0 1px rgba(37, 133, 82, .08);
+}
+
+.mk-lookup-product-card::before,
+.mk-lookup-product-card::after {
+    position: absolute;
+    right: 0;
+    left: 0;
+    height: 8px;
+    background: linear-gradient(
+        90deg,
+        #176b3d 0%,
+        #279653 25%,
+        #75d795 50%,
+        #279653 75%,
+        #176b3d 100%
+    );
+    background-size: 200% 100%;
+    content: "";
+    pointer-events: none;
+    animation: mkLookupWave 2.2s linear infinite;
+}
+
+.mk-lookup-product-card::before {
+    top: 0;
+    clip-path: polygon(
+        0 16%, 7% 48%, 14% 10%, 22% 52%, 30% 14%,
+        38% 46%, 46% 8%, 54% 50%, 62% 12%,
+        70% 48%, 78% 9%, 86% 51%, 94% 14%, 100% 44%,
+        100% 0, 0 0
+    );
+}
+
+.mk-lookup-product-card::after {
+    bottom: 0;
+    clip-path: polygon(
+        0 42%, 7% 12%, 14% 48%, 22% 8%, 30% 45%,
+        38% 14%, 46% 52%, 54% 10%, 62% 46%,
+        70% 12%, 78% 50%, 86% 9%, 94% 44%, 100% 16%,
+        100% 100%, 0 100%
+    );
+}
+
+@keyframes mkLookupWave {
+    0% {
+        background-position: 100% 50%;
+        transform: translateX(-2%) scaleY(.9);
+    }
+
+    50% {
+        transform: translateX(0) scaleY(1.15);
+    }
+
+    100% {
+        background-position: -100% 50%;
+        transform: translateX(2%) scaleY(.9);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mk-lookup-product-card::before,
+    .mk-lookup-product-card::after {
+        animation: none;
+    }
 }
 
 .mk-product-top {
@@ -706,7 +775,7 @@ body {
     align-items: center;
     color: #34424d;
     font-size: 14px;
-    font-weight: 600;
+    font-weight: 700;
     line-height: 1.2;
     white-space: nowrap;
 }
