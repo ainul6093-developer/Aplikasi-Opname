@@ -528,7 +528,7 @@ function buatTombolSalinKode(kode) {
     const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
     path.setAttribute(
         "d",
-        "M8 8h11a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2Z M16 6V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h1"
+        "M19 5H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2Z M16 1H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h1"
     );
     svg.appendChild(path);
     tombol.appendChild(svg);
@@ -1229,42 +1229,10 @@ savedResults.addEventListener("contextmenu", function (event) {
     }
 });
 
-const timerCaretInput = new WeakMap();
-
+// Perhitungan tetap ditangani oleh halaman ini; fokus dan seleksi teks
+// dikelola satu kali oleh controller global di js/app.js.
 [calcInputIsi, calcInputKarton, calcInputPcs].forEach(function (input) {
-    function tampilkanCaretSementara() {
-        input.classList.remove("is-caret-hidden");
-        clearTimeout(timerCaretInput.get(input));
-    }
-
-    input.addEventListener("input", function () {
-        hitungFormPerhitungan();
-        tampilkanCaretSementara();
-
-        const timer = setTimeout(function () {
-            if (document.activeElement === input) {
-                input.classList.add("is-caret-hidden");
-            }
-        }, 2000);
-
-        timerCaretInput.set(input, timer);
-    });
-
-    // Pilih seluruh angka agar pengguna bisa langsung menggantinya.
-    input.addEventListener("focus", function () {
-        tampilkanCaretSementara();
-        this.select();
-    });
-
-    input.addEventListener("click", function () {
-        tampilkanCaretSementara();
-        this.select();
-    });
-
-    input.addEventListener("blur", function () {
-        clearTimeout(timerCaretInput.get(input));
-        input.classList.remove("is-caret-hidden");
-    });
+    input.addEventListener("input", hitungFormPerhitungan);
 });
 
 document.getElementById("mkCloseCalc").addEventListener(
