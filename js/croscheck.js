@@ -16,22 +16,14 @@ const VIEW_STATE_KEY =
     "croscheckViewState";
 
 
-// Simpan kondisi menu hanya selama sesi tab.
-// Refresh manual menghapus kondisi tampilan, tetapi data hidden tetap tersimpan.
+// Simpan filter dan posisi tabel agar tampilan Croscheck pulih
+// setelah aplikasi berpindah atau halaman dimuat kembali.
 let tampilanCroscheckTersimpan = null;
 
 try {
-    const navEntry = performance.getEntriesByType("navigation")[0];
-    const jenisNavigasi = navEntry?.type ||
-        (performance.navigation?.type === 1 ? "reload" : "navigate");
-
-    if (jenisNavigasi === "reload") {
-        sessionStorage.removeItem(VIEW_STATE_KEY);
-    } else {
-        tampilanCroscheckTersimpan = JSON.parse(
-            sessionStorage.getItem(VIEW_STATE_KEY) || "null"
-        );
-    }
+    tampilanCroscheckTersimpan = JSON.parse(
+        localStorage.getItem(VIEW_STATE_KEY) || "null"
+    );
 } catch (e) {
     tampilanCroscheckTersimpan = null;
 }
@@ -97,14 +89,8 @@ const inputSearch =
         "inputSearch"
     );
 
-const searchWrap =
-    document.getElementById("searchWrap");
-
 const clearSearchButton =
     document.getElementById("clearSearchButton");
-
-const searchSelectionVisual =
-    document.getElementById("searchSelectionVisual");
 
 
 const toggleHiddenCopy =
@@ -2380,60 +2366,22 @@ btnApplyRak.addEventListener(
 // =========================================
 
 function perbaruiTampilanSearch() {
-    if (searchSelectionVisual) {
-        searchSelectionVisual.textContent = inputSearch.value;
-    }
-
     if (clearSearchButton) {
         clearSearchButton.hidden = inputSearch.value.length === 0;
     }
 }
 
 inputSearch.addEventListener("input", function() {
-    // Saat pengguna mengetik lagi, buka blok visual lama terlebih dahulu.
-    if (searchWrap) {
-        searchWrap.classList.remove("selection-locked");
-    }
-
     perbaruiTampilanSearch();
     jadwalkanRender(true);
-
-    clearTimeout(inputSearch.selectTimer);
-    inputSearch.selectTimer = setTimeout(function() {
-        // Hanya membuat blok otomatis ketika kolom search masih aktif.
-        if (document.activeElement !== inputSearch || !inputSearch.value) {
-            return;
-        }
-
-        inputSearch.select();
-        if (searchWrap) {
-            searchWrap.classList.add("selection-locked");
-        }
-        perbaruiTampilanSearch();
-    }, 2000);
 });
-
-function lepasBlokSearch() {
-    // Klik khusus pada kolom search adalah satu-satunya tindakan yang melepas blok.
-    if (searchWrap) {
-        searchWrap.classList.remove("selection-locked");
-    }
-    perbaruiTampilanSearch();
-}
-
-inputSearch.addEventListener("focus", lepasBlokSearch);
-inputSearch.addEventListener("click", lepasBlokSearch);
 
 if (clearSearchButton) {
     clearSearchButton.addEventListener("click", function(event) {
         event.preventDefault();
         event.stopPropagation();
 
-        clearTimeout(inputSearch.selectTimer);
         inputSearch.value = "";
-        if (searchWrap) {
-            searchWrap.classList.remove("selection-locked");
-        }
         perbaruiTampilanSearch();
         jadwalkanRender(true);
         inputSearch.focus();
@@ -2536,9 +2484,8 @@ btnNext.addEventListener(
 
 function simpanTampilanCroscheck() {
     try {
-        sessionStorage.setItem(VIEW_STATE_KEY, JSON.stringify({
+        localStorage.setItem(VIEW_STATE_KEY, JSON.stringify({
             search: inputSearch.value,
-            searchSelectionLocked: Boolean(searchWrap?.classList.contains("selection-locked")),
             hiddenCopy: Boolean(toggleHiddenCopy.checked),
             modeRak: modeRak,
             rakTerpilih: rakTerpilih,
@@ -2550,7 +2497,7 @@ function simpanTampilanCroscheck() {
             arahSortir: arahSortir
         }));
     } catch (e) {
-        // Jika sessionStorage penuh/tidak tersedia, fungsi utama tetap berjalan.
+        // Jika localStorage penuh/tidak tersedia, fungsi utama tetap berjalan.
     }
 }
 
@@ -2600,9 +2547,6 @@ function pulihkanTampilanCroscheck() {
     });
 
     perbaruiTampilanSearch();
-    if (state.searchSelectionLocked && inputSearch.value && searchWrap) {
-        searchWrap.classList.add("selection-locked");
-    }
 }
 
 // Simpan setelah aksi selesai, bukan di tengah-tengah event handler.
