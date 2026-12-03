@@ -154,11 +154,6 @@ body {
     outline: none;
 }
 
-.single-rak-input:focus {
-    border-color: #1976d2;
-    box-shadow: 0 0 0 2px rgba(25, 118, 210, .1);
-}
-
 .single-rak-list {
     position: absolute;
     top: calc(100% + 6px);
@@ -308,11 +303,6 @@ body {
     color: #222;
     font-size: 13px;
     outline: none;
-}
-
-
-.rak-search-input:focus {
-    border-color: #1976d2;
 }
 
 
@@ -551,42 +541,11 @@ body {
     background: #fff;
 }
 
-.rack-filter-button:focus,
-.search-input:focus {
+.rack-filter-button:focus {
     border-color: #1976d2;
 }
 
 /* Blok teks tetap tampak walau pengguna mengetuk area lain di layar. */
-.search-wrap.selection-locked .search-input:not(:focus) {
-    color: transparent;
-    caret-color: transparent;
-}
-
-.search-selection-visual {
-    display: none;
-    position: absolute;
-    left: 13px;
-    right: 42px;
-    top: 50%;
-    transform: translateY(-50%);
-    width: max-content;
-    max-width: calc(100% - 58px);
-    overflow: hidden;
-    white-space: pre;
-    text-overflow: clip;
-    background: #1d63b8;
-    color: #fff;
-    padding: 0 1px;
-    line-height: 1.4;
-    font-size: 16px;
-    pointer-events: none;
-    z-index: 2;
-}
-
-.search-wrap.selection-locked .search-input:not(:focus) + .search-selection-visual {
-    display: inline-block;
-}
-
 .search-clear-button {
     position: absolute;
     top: 50%;
