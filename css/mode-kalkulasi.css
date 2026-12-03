@@ -143,11 +143,6 @@ body {
     font-size: 14px;
 }
 
-.mk-code-input:focus,
-.mk-search-input:focus {
-    border-color: #1976d2;
-}
-
 /* HIDDEN COPY */
 .mk-toggle-control {
     display: flex;
@@ -475,11 +470,11 @@ body {
 
 .mk-copy-code-button svg {
     display: block;
-    width: 20px;
-    height: 20px;
+    width: 22px;
+    height: 22px;
     fill: none;
     stroke: currentColor;
-    stroke-width: 1.9;
+    stroke-width: 2.2;
     stroke-linecap: round;
     stroke-linejoin: round;
 }
@@ -1056,15 +1051,6 @@ body {
     text-align: center;
     outline: none;
     caret-color: #172b3a;
-}
-
-.mk-calc-input.is-caret-hidden {
-    caret-color: transparent;
-}
-
-.mk-calc-input:focus {
-    border-color: #1976d2;
-    box-shadow: 0 0 0 2px rgba(25, 118, 210, .12);
 }
 
 .mk-calc-input::placeholder {
