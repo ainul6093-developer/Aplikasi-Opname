@@ -18,6 +18,8 @@ let daftarRak = [];
 let produkPerRak = new Map();
 let produkByKode = new Map();
 let hargaMasterByKode = new Map();
+let hargaMasterByKodeNumerik = new Map();
+let hargaMasterByNama = new Map();
 let rakTerpilih = "";
 let timerSearch = null;
 let dataKalkulasiTersimpan = bacaDataKalkulasiTersimpan();
@@ -71,6 +73,43 @@ function normalisasi(value) {
     return String(value ?? "").trim().toLocaleLowerCase("id-ID");
 }
 
+function normalisasiKodeProduk(value) {
+    let kode = String(value ?? "")
+        .normalize("NFKC")
+        .replace(/[\u200B-\u200D\uFEFF\u00A0]/g, "")
+        .trim()
+        .toLocaleLowerCase("id-ID")
+        .replace(/\s+/g, "");
+
+    if (!kode) return "";
+
+    kode = kode.replace(/^([+-]?\d+)[,.]0+$/, "$1");
+
+    if (/^[+-]?\d+(?:\.\d+)?e[+-]?\d+$/i.test(kode)) {
+        const angka = Number(kode);
+        if (Number.isSafeInteger(angka)) kode = String(angka);
+    }
+
+    return kode.replace(/[^a-z0-9]/g, "");
+}
+
+function normalisasiNamaProduk(value) {
+    return String(value ?? "")
+        .normalize("NFKD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLocaleLowerCase("id-ID")
+        .replace(/[^a-z0-9]+/g, " ")
+        .trim()
+        .replace(/\s+/g, " ");
+}
+
+function normalisasiKodeNumerik(value) {
+    const kode = normalisasiKodeProduk(value);
+    return /^\d+$/.test(kode)
+        ? kode.replace(/^0+(?=\d)/, "")
+        : "";
+}
+
 function formatJumlah(value) {
     const angka = Number(value);
 
@@ -89,33 +128,78 @@ function formatJumlahItem(value) {
 
 function bacaDataMasterProduk() {
     hargaMasterByKode = new Map();
+    hargaMasterByKodeNumerik = new Map();
+    hargaMasterByNama = new Map();
 
     try {
         const dataMaster = JSON.parse(
             localStorage.getItem(MASTER_STORAGE_KEY) || "null"
         );
-        const hargaByKode = dataMaster?.hargaByKode;
 
-        if (!hargaByKode || typeof hargaByKode !== "object") return;
+        if (
+            !dataMaster ||
+            typeof dataMaster !== "object" ||
+            dataMaster.versi !== 2
+        ) return;
 
-        Object.entries(hargaByKode).forEach(function ([kode, harga]) {
-            const kodeNormal = normalisasi(kode);
+        const sumberKode = dataMaster.hargaByKode;
+        const sumberKodeNumerik = dataMaster.hargaByKodeNumerik;
+        const sumberNama = dataMaster.hargaByNama;
 
-            if (kodeNormal && harga !== null && harga !== "") {
-                hargaMasterByKode.set(kodeNormal, harga);
-            }
-        });
+        if (sumberKode && typeof sumberKode === "object") {
+            Object.entries(sumberKode).forEach(function ([kode, harga]) {
+                const kodeNormal = normalisasiKodeProduk(kode);
+                if (kodeNormal && harga !== null && harga !== "") {
+                    hargaMasterByKode.set(kodeNormal, harga);
+                }
+            });
+        }
+
+        if (sumberKodeNumerik && typeof sumberKodeNumerik === "object") {
+            Object.entries(sumberKodeNumerik).forEach(function ([kode, harga]) {
+                const kodeNormal = normalisasiKodeNumerik(kode);
+                if (kodeNormal && harga !== null && harga !== "") {
+                    hargaMasterByKodeNumerik.set(kodeNormal, harga);
+                }
+            });
+        }
+
+        if (sumberNama && typeof sumberNama === "object") {
+            Object.entries(sumberNama).forEach(function ([nama, harga]) {
+                const namaNormal = normalisasiNamaProduk(nama);
+                if (namaNormal && harga !== null && harga !== "") {
+                    hargaMasterByNama.set(namaNormal, harga);
+                }
+            });
+        }
     } catch (error) {
         console.warn("Data harga master produk tidak dapat dibaca:", error);
     }
 }
 
-function buatLabelHarga1(kode) {
-    if (hargaMasterByKode.size === 0) return null;
+function buatLabelHarga1(kode, nama) {
+    if (
+        hargaMasterByKode.size === 0 &&
+        hargaMasterByKodeNumerik.size === 0 &&
+        hargaMasterByNama.size === 0
+    ) return null;
 
-    const harga = hargaMasterByKode.get(normalisasi(kode));
+    const kodeNormal = normalisasiKodeProduk(kode);
+    let harga = hargaMasterByKode.get(kodeNormal);
+
+    if (harga === undefined) {
+        const kodeNumerik = normalisasiKodeNumerik(kodeNormal);
+        if (kodeNumerik) {
+            harga = hargaMasterByKodeNumerik.get(kodeNumerik);
+        }
+    }
+
+    if (harga === undefined) {
+        const namaNormal = normalisasiNamaProduk(nama);
+        if (namaNormal) harga = hargaMasterByNama.get(namaNormal);
+    }
+
     const label = document.createElement("span");
-
     label.className = "mk-product-price";
 
     if (harga === undefined || harga === null || harga === "") {
@@ -646,7 +730,7 @@ function buatKartuProduk(produk, dataTersimpan) {
     grupKode.className = "mk-product-code-group";
     grupKode.appendChild(kode);
 
-    const labelHarga = buatLabelHarga1(kodeProduk);
+    const labelHarga = buatLabelHarga1(kodeProduk, item.NAMA);
     if (labelHarga) {
         grupKode.classList.add("has-master-price");
         grupKode.appendChild(labelHarga);
@@ -944,7 +1028,7 @@ function buatKartuTersimpan(data) {
 
     grupKode.appendChild(kode);
 
-    const labelHarga = buatLabelHarga1(data.barcode);
+    const labelHarga = buatLabelHarga1(data.barcode, data.nama);
     if (labelHarga) {
         grupKode.classList.add("has-master-price");
         grupKode.appendChild(labelHarga);

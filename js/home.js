@@ -381,10 +381,13 @@ try {
 
     if (
         dataMasterTersimpan &&
+        dataMasterTersimpan.versi === 2 &&
         dataMasterTersimpan.hargaByKode &&
         typeof dataMasterTersimpan.hargaByKode === "object"
     ) {
-        dataHargaMaster = dataMasterTersimpan.hargaByKode;
+        dataHargaMaster = Object.keys(dataMasterTersimpan.hargaByKode).length
+            ? dataMasterTersimpan.hargaByKode
+            : (dataMasterTersimpan.hargaByNama || {});
         jumlahMasterProduk = Number(
             dataMasterTersimpan.jumlahProduk ||
             Object.keys(dataHargaMaster).length
@@ -393,6 +396,9 @@ try {
             dataMasterTersimpan.statusImport ||
             "✅ " + jumlahMasterProduk.toLocaleString("id-ID") +
             " produk berhasil dimuat";
+    } else if (dataMasterTersimpan) {
+        statusMasterImportTersimpan =
+            "⚠️ Data Master lama. Silakan upload ulang file Master Produk.";
     }
 } catch (error) {
     console.warn("Data master produk tidak dapat dibaca:", error);
@@ -457,9 +463,62 @@ function perbaruiRingkasanUpload() {
 
 function normalisasiHeaderExcel(value) {
     return String(value ?? "")
+        .normalize("NFKC")
+        .replace(/[\u200B-\u200D\uFEFF]/g, "")
         .trim()
         .toLocaleUpperCase("id-ID")
         .replace(/[^A-Z0-9]/g, "");
+}
+
+function normalisasiKodeMaster(value) {
+    let kode = String(value ?? "")
+        .normalize("NFKC")
+        .replace(/[\u200B-\u200D\uFEFF\u00A0]/g, "")
+        .trim()
+        .toLocaleLowerCase("id-ID")
+        .replace(/\s+/g, "");
+
+    if (!kode) return "";
+
+    kode = kode.replace(/^([+-]?\d+)[,.]0+$/, "$1");
+
+    if (/^[+-]?\d+(?:\.\d+)?e[+-]?\d+$/i.test(kode)) {
+        const angka = Number(kode);
+        if (Number.isSafeInteger(angka)) kode = String(angka);
+    }
+
+    return kode.replace(/[^a-z0-9]/g, "");
+}
+
+function normalisasiNamaMaster(value) {
+    return String(value ?? "")
+        .normalize("NFKD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLocaleLowerCase("id-ID")
+        .replace(/[^a-z0-9]+/g, " ")
+        .trim()
+        .replace(/\s+/g, " ");
+}
+
+function normalisasiKodeNumerikMaster(value) {
+    const kode = normalisasiKodeMaster(value);
+    return /^\d+$/.test(kode)
+        ? kode.replace(/^0+(?=\d)/, "")
+        : "";
+}
+
+function simpanHargaMasterUnik(target, bentrok, kode, harga) {
+    if (!kode || bentrok.has(kode)) return;
+
+    if (!Object.prototype.hasOwnProperty.call(target, kode)) {
+        target[kode] = harga;
+        return;
+    }
+
+    if (Number(target[kode]) !== Number(harga)) {
+        delete target[kode];
+        bentrok.add(kode);
+    }
 }
 
 function konversiHargaMaster(value) {
@@ -469,20 +528,32 @@ function konversiHargaMaster(value) {
 
     let teks = String(value ?? "")
         .replace(/rp/gi, "")
-        .replace(/\s/g, "")
+        .replace(/[\s\u00A0]/g, "")
         .replace(/[^0-9,.-]/g, "");
 
-    if (!teks) return null;
+    if (!teks || !/\d/.test(teks)) return null;
 
-    if (teks.includes(",") && teks.includes(".")) {
-        teks = teks.replace(/\./g, "").replace(",", ".");
-    } else if (teks.includes(",")) {
-        const desimal = teks.split(",").pop();
-        teks = desimal.length <= 2
-            ? teks.replace(",", ".")
-            : teks.replace(/,/g, "");
-    } else if (/^-?\d{1,3}(\.\d{3})+$/.test(teks)) {
-        teks = teks.replace(/\./g, "");
+    const posisiKoma = teks.lastIndexOf(",");
+    const posisiTitik = teks.lastIndexOf(".");
+
+    if (posisiKoma >= 0 && posisiTitik >= 0) {
+        if (posisiKoma > posisiTitik) {
+            teks = teks.replace(/\./g, "").replace(",", ".");
+        } else {
+            teks = teks.replace(/,/g, "");
+        }
+    } else if (posisiKoma >= 0 || posisiTitik >= 0) {
+        const pemisah = posisiKoma >= 0 ? "," : ".";
+        const bagian = teks.split(pemisah);
+        const angkaAkhir = bagian[bagian.length - 1];
+        const pemisahRibuan = angkaAkhir.length === 3 &&
+            bagian[0].replace(/^-/, "").length <= 3;
+
+        if (pemisahRibuan) {
+            teks = teks.replace(new RegExp("\\" + pemisah, "g"), "");
+        } else if (pemisah === ",") {
+            teks = teks.replace(",", ".");
+        }
     }
 
     const harga = Number(teks);
@@ -596,11 +667,23 @@ inputMasterProduk.addEventListener("change", function (e) {
             }
 
             const kolom = Object.keys(barisMaster[0]);
-            const kolomKode = kolom.find(function (nama) {
-                return [
-                    "KODE", "KODEPRODUK", "KODEBARANG", "KODEBARCODE",
-                    "BARCODE", "BARCODEPRODUK", "NOBARCODE"
-                ].includes(normalisasiHeaderExcel(nama));
+            const aliasKode = new Set([
+                "KODE", "KODEPRODUK", "KODEBARANG", "KODEBARCODE",
+                "KODEITEM", "KODEBRG", "BARCODE", "BARCODEPRODUK",
+                "NOBARCODE", "EAN", "EAN8", "EAN13", "UPC", "PLU",
+                "SKU", "ITEMCODE", "ITEMID", "PRODUCTCODE", "PRODUCTID",
+                "IDPRODUK", "IDBARANG"
+            ]);
+            const aliasNama = new Set([
+                "NAMA", "NAMABARANG", "NAMAPRODUK", "NAMAITEM",
+                "ITEMNAME", "PRODUCTNAME", "DESKRIPSI"
+            ]);
+
+            const kolomKode = kolom.filter(function (nama) {
+                return aliasKode.has(normalisasiHeaderExcel(nama));
+            });
+            const kolomNama = kolom.find(function (nama) {
+                return aliasNama.has(normalisasiHeaderExcel(nama));
             });
             const kolomHarga1 = kolom.find(function (nama) {
                 return ["HRG1", "HARGA1", "HARGAJUAL1", "PRICE1"].includes(
@@ -608,53 +691,106 @@ inputMasterProduk.addEventListener("change", function (e) {
                 );
             });
 
-            if (!kolomKode) {
-                throw new Error("Kolom kode/barcode tidak ditemukan.");
-            }
-
             if (!kolomHarga1) {
                 throw new Error("Kolom Hrg 1 tidak ditemukan.");
             }
 
-            const hargaByKodeBaru = Object.create(null);
+            if (!kolomKode.length && !kolomNama) {
+                throw new Error(
+                    "Kolom kode/barcode dan nama produk tidak ditemukan."
+                );
+            }
+
+            const hargaByKode = Object.create(null);
+            const hargaByKodeNumerik = Object.create(null);
+            const hargaByNama = Object.create(null);
+            const kodeBentrok = new Set();
+            const kodeNumerikBentrok = new Set();
+            const namaBentrok = new Set();
+            const produkUnik = new Set();
 
             barisMaster.forEach(function (item) {
-                const kode = String(item[kolomKode] ?? "")
-                    .trim()
-                    .toLocaleLowerCase("id-ID");
                 const harga = konversiHargaMaster(item[kolomHarga1]);
+                if (harga === null) return;
 
-                if (
-                    kode &&
-                    harga !== null &&
-                    !Object.prototype.hasOwnProperty.call(hargaByKodeBaru, kode)
-                ) {
-                    hargaByKodeBaru[kode] = harga;
+                const daftarKode = Array.from(new Set(
+                    kolomKode
+                        .map(function (namaKolom) {
+                            return normalisasiKodeMaster(item[namaKolom]);
+                        })
+                        .filter(Boolean)
+                ));
+                const namaProduk = kolomNama
+                    ? normalisasiNamaMaster(item[kolomNama])
+                    : "";
+
+                if (!daftarKode.length && !namaProduk) return;
+
+                const identitas = daftarKode[0] || "nama:" + namaProduk;
+                produkUnik.add(identitas);
+
+                daftarKode.forEach(function (kode) {
+                    simpanHargaMasterUnik(
+                        hargaByKode,
+                        kodeBentrok,
+                        kode,
+                        harga
+                    );
+
+                    const kodeNumerik = normalisasiKodeNumerikMaster(kode);
+                    if (kodeNumerik && kodeNumerik !== kode) {
+                        simpanHargaMasterUnik(
+                            hargaByKodeNumerik,
+                            kodeNumerikBentrok,
+                            kodeNumerik,
+                            harga
+                        );
+                    }
+                });
+
+                if (namaProduk) {
+                    simpanHargaMasterUnik(
+                        hargaByNama,
+                        namaBentrok,
+                        namaProduk,
+                        harga
+                    );
                 }
             });
 
-            const jumlahHargaTersedia = Object.keys(hargaByKodeBaru).length;
-            if (!jumlahHargaTersedia) {
-                throw new Error("Tidak ada barcode dengan nilai Hrg 1 yang valid.");
+            const jumlahProduk = produkUnik.size;
+            if (
+                !jumlahProduk ||
+                (!Object.keys(hargaByKode).length &&
+                    !Object.keys(hargaByNama).length)
+            ) {
+                throw new Error(
+                    "Tidak ada kode/barcode dengan nilai Hrg 1 yang valid."
+                );
             }
 
             const statusBaru =
                 "📂 " + file.name + "\n✅ Produk berhasil dimuat : " +
-                jumlahHargaTersedia.toLocaleString("id-ID");
+                jumlahProduk.toLocaleString("id-ID");
             const dataMasterBaru = {
-                hargaByKode: hargaByKodeBaru,
-                jumlahProduk: jumlahHargaTersedia,
+                versi: 2,
+                hargaByKode: hargaByKode,
+                hargaByKodeNumerik: hargaByKodeNumerik,
+                hargaByNama: hargaByNama,
+                jumlahProduk: jumlahProduk,
                 statusImport: statusBaru
             };
 
-            // Simpan terlebih dahulu; data lama tetap aman jika storage penuh.
+            // Simpan data indeks ringkas; file Excel mentah tidak disimpan.
             localStorage.setItem(
                 MASTER_STORAGE_KEY,
                 JSON.stringify(dataMasterBaru)
             );
 
-            dataHargaMaster = hargaByKodeBaru;
-            jumlahMasterProduk = jumlahHargaTersedia;
+            dataHargaMaster = Object.keys(hargaByKode).length
+                ? hargaByKode
+                : hargaByNama;
+            jumlahMasterProduk = jumlahProduk;
             statusMasterImportTersimpan = statusBaru;
 
             tampilkanStatusFile(
@@ -665,9 +801,13 @@ inputMasterProduk.addEventListener("change", function (e) {
 
             alert(
                 "✅ Produk berhasil dimuat : " +
-                jumlahHargaTersedia.toLocaleString("id-ID")
+                jumlahProduk.toLocaleString("id-ID")
             );
-            console.log("Kolom file master produk:", kolom);
+            console.log("Kolom kode Master Produk:", kolomKode);
+            console.log("Kolom nama Master Produk:", kolomNama);
+            console.log("Kolom harga Master Produk:", kolomHarga1);
+            console.log("Jumlah kode cocok tersimpan:",
+                Object.keys(hargaByKode).length);
         } catch (error) {
             console.error("File master produk gagal diproses:", error);
             tampilkanStatusFile(
