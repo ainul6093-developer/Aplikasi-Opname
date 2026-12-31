@@ -80,34 +80,58 @@
         <!-- UPLOAD FILE EXCEL -->
 
 <div class="card upload-card">
+    <button type="button" id="toggleUploadExcel" class="upload-toggle">
+        <span id="uploadStatus">📂 Upload File Excel (0/2 file siap)</span>
+        <span id="uploadArrow">▼</span>
+    </button>
 
- <button type="button" id="toggleUploadExcel" class="upload-toggle">
-    <span id="uploadStatus">📂 Upload File Excel (.....) ❌</span>
-    <span id="uploadArrow">▼</span>
- </button>
+    <div id="uploadExcelArea" class="upload-area">
+        <div class="upload-source-grid">
+            <section class="upload-source-card">
+                <div class="upload-source-heading">
+                    <span class="upload-source-number">01</span>
+                    <div>
+                        <h3>File Stok Toko</h3>
+                        <p>Data barcode, nama barang, rak, dan stok toko.</p>
+                    </div>
+                </div>
 
-    <div
-        id="uploadExcelArea"
-        class="upload-area">
+                <input type="file" id="excelFile" accept=".xls,.xlsx">
 
-        <input
-            type="file"
-            id="excelFile"
-            accept=".xls,.xlsx">
+                <div class="upload-file-row">
+                    <p id="statusImport" class="upload-file-status">
+                        📂 Belum ada file dipilih
+                    </p>
+                    <label for="excelFile" class="custom-upload-button">
+                        <span class="custom-upload-icon">↑</span>
+                        <span>Upload File</span>
+                    </label>
+                </div>
+            </section>
 
-        <div class="upload-file-row">
-            <p id="statusImport" class="upload-file-status">
-                📂 Belum ada file dipilih
-            </p>
+            <section class="upload-source-card upload-master-card">
+                <div class="upload-source-heading">
+                    <span class="upload-source-number">02</span>
+                    <div>
+                        <h3>File Master Produk</h3>
+                        <p>Data harga produk. Kolom Hrg 1 digunakan di Mode Kalkulasi.</p>
+                    </div>
+                </div>
 
-            <label for="excelFile" class="custom-upload-button">
-                <span class="custom-upload-icon">↑</span>
-                <span>Upload File</span>
-            </label>
+                <input type="file" id="masterProdukFile" accept=".xls,.xlsx">
+
+                <div class="upload-file-row">
+                    <p id="statusImportMaster" class="upload-file-status">
+                        📂 Belum ada file dipilih
+                    </p>
+                    <label for="masterProdukFile" class="custom-upload-button">
+                        <span class="custom-upload-icon">↑</span>
+                        <span>Upload File</span>
+                    </label>
+                </div>
+            </section>
         </div>
-
     </div>
-
 </div>
       
 
