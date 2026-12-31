@@ -328,6 +328,55 @@ input {
     padding: 0 15px 15px;
 }
 
+.upload-source-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.upload-source-card {
+    min-width: 0;
+    padding: 14px;
+    border: 1px solid #e1e8ee;
+    border-radius: 12px;
+    background: #f8fafc;
+}
+
+.upload-source-heading {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    min-height: 54px;
+}
+
+.upload-source-number {
+    display: inline-flex;
+    flex: 0 0 30px;
+    width: 30px;
+    height: 30px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9px;
+    background: #e6f0fa;
+    color: #1769aa;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.upload-source-heading h3 {
+    margin: 1px 0 4px;
+    color: #263746;
+    font-size: 15px;
+    font-weight: 750;
+}
+
+.upload-source-heading p {
+    margin: 0;
+    color: #687784;
+    font-size: 12px;
+    line-height: 1.4;
+}
+
 /* Status file dan tombol upload dalam satu baris ringkas */
 .upload-file-row {
     display: flex;
@@ -345,11 +394,17 @@ input {
     font-size: 14px;
     font-weight: 600;
     color: #28a745;
+    white-space: pre-line;
     overflow-wrap: anywhere;
 }
 
+.upload-file-status.is-error {
+    color: #d32f2f;
+}
+
 /* Tombol upload kustom tanpa teks bawaan browser */
-#excelFile {
+#excelFile,
+#masterProdukFile {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -397,7 +452,8 @@ input {
     line-height: 1;
 }
 
-#excelFile:focus-visible + .custom-upload-button {
+#excelFile:focus-visible ~ .upload-file-row .custom-upload-button,
+#masterProdukFile:focus-visible ~ .upload-file-row .custom-upload-button {
     outline: 3px solid rgba(25, 118, 210, .25);
     outline-offset: 3px;
 }
@@ -454,6 +510,24 @@ input {
 
     #uploadExcelArea {
         padding: 0 12px 10px;
+    }
+
+    .upload-source-grid {
+        grid-template-columns: 1fr;
+        gap: 9px;
+    }
+
+    .upload-source-card {
+        padding: 11px;
+        border-radius: 10px;
+    }
+
+    .upload-source-heading h3 {
+        font-size: 14px;
+    }
+
+    .upload-source-heading p {
+        font-size: 11px;
     }
 
 

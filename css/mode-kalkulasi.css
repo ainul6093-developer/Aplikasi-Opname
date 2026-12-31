@@ -444,12 +444,24 @@ body {
     gap: 7px;
 }
 
+.mk-product-code-group.has-master-price {
+    flex-wrap: wrap;
+}
+
 .mk-product-code {
     min-width: 0;
     color: #171717;
     font-size: clamp(16px, 3.8vw, 22px);
     font-weight: 700;
     overflow-wrap: anywhere;
+}
+
+.mk-product-price {
+    flex: 0 0 auto;
+    color: #207348;
+    font-size: clamp(12px, 3vw, 15px);
+    font-weight: 700;
+    white-space: nowrap;
 }
 
 .mk-copy-code-button {
