@@ -1,9 +1,10 @@
 // =========================================
 // MODE KALKULASI
-// Sumber data: Excel yang diunggah di halaman utama.
+// Sumber data: Excel Stok Toko dan Master Produk di halaman utama.
 // =========================================
 
 const STORAGE_KEY = "opnameTokoData";
+const MASTER_STORAGE_KEY = "opnameMasterProdukData";
 const SAVED_KEY = "modeKalkulasiDataTersimpan";
 const COPIED_CODES_KEY = "modeKalkulasiKodeTersalin";
 const BATAS_HASIL_SEARCH = 50;
@@ -16,6 +17,7 @@ let indeksProduk = [];
 let daftarRak = [];
 let produkPerRak = new Map();
 let produkByKode = new Map();
+let hargaMasterByKode = new Map();
 let rakTerpilih = "";
 let timerSearch = null;
 let dataKalkulasiTersimpan = bacaDataKalkulasiTersimpan();
@@ -83,6 +85,52 @@ function formatJumlah(value) {
 
 function formatJumlahItem(value) {
     return Number(value || 0).toLocaleString("id-ID");
+}
+
+function bacaDataMasterProduk() {
+    hargaMasterByKode = new Map();
+
+    try {
+        const dataMaster = JSON.parse(
+            localStorage.getItem(MASTER_STORAGE_KEY) || "null"
+        );
+        const hargaByKode = dataMaster?.hargaByKode;
+
+        if (!hargaByKode || typeof hargaByKode !== "object") return;
+
+        Object.entries(hargaByKode).forEach(function ([kode, harga]) {
+            const kodeNormal = normalisasi(kode);
+
+            if (kodeNormal && harga !== null && harga !== "") {
+                hargaMasterByKode.set(kodeNormal, harga);
+            }
+        });
+    } catch (error) {
+        console.warn("Data harga master produk tidak dapat dibaca:", error);
+    }
+}
+
+function buatLabelHarga1(kode) {
+    if (hargaMasterByKode.size === 0) return null;
+
+    const harga = hargaMasterByKode.get(normalisasi(kode));
+    const label = document.createElement("span");
+
+    label.className = "mk-product-price";
+
+    if (harga === undefined || harga === null || harga === "") {
+        label.textContent = "(Rp -)";
+        return label;
+    }
+
+    const angka = Number(harga);
+    label.textContent = Number.isFinite(angka)
+        ? "(Rp " + angka.toLocaleString("id-ID", {
+            maximumFractionDigits: 2
+        }) + ")"
+        : "(Rp -)";
+
+    return label;
 }
 
 // =========================================
@@ -594,11 +642,21 @@ function buatKartuProduk(produk, dataTersimpan) {
     kode.className = "mk-product-code";
     kode.textContent = String(item.KODE ?? "-");
 
+    const grupKode = document.createElement("div");
+    grupKode.className = "mk-product-code-group";
+    grupKode.appendChild(kode);
+
+    const labelHarga = buatLabelHarga1(kodeProduk);
+    if (labelHarga) {
+        grupKode.classList.add("has-master-price");
+        grupKode.appendChild(labelHarga);
+    }
+
     const rak = document.createElement("span");
     rak.className = "mk-product-rack";
     rak.textContent = produk.rakAsli || "-";
 
-    barisAtas.append(kode, rak);
+    barisAtas.append(grupKode, rak);
 
     const garis = document.createElement("div");
     garis.className = "mk-product-divider";
@@ -884,7 +942,15 @@ function buatKartuTersimpan(data) {
     kode.className = "mk-product-code";
     kode.textContent = String(data.barcode ?? "-");
 
-    grupKode.append(kode, buatTombolSalinKode(data.barcode));
+    grupKode.appendChild(kode);
+
+    const labelHarga = buatLabelHarga1(data.barcode);
+    if (labelHarga) {
+        grupKode.classList.add("has-master-price");
+        grupKode.appendChild(labelHarga);
+    }
+
+    grupKode.appendChild(buatTombolSalinKode(data.barcode));
 
     const rak = document.createElement("span");
     rak.className = "mk-product-rack";
@@ -1506,6 +1572,31 @@ window.addEventListener("storage", function (event) {
         bacaDataExcel();
     }
 
+    if (event.key === MASTER_STORAGE_KEY) {
+        bacaDataMasterProduk();
+
+        if (inputSearch.value.trim()) {
+            jalankanPencarian();
+        } else {
+            const kodeHasilTampil = Array.from(
+                productResults.querySelectorAll(".mk-lookup-product-card")
+            ).map(function (kartu) {
+                return kartu.dataset.kode;
+            });
+            const produkHasilTampil = kodeHasilTampil
+                .map(function (kode) {
+                    return produkByKode.get(kode);
+                })
+                .filter(Boolean);
+
+            if (produkHasilTampil.length) {
+                renderHasilProduk(produkHasilTampil);
+            }
+        }
+
+        renderDataKalkulasiTersimpan();
+    }
+
     if (event.key === SAVED_KEY) {
         dataKalkulasiTersimpan = bacaDataKalkulasiTersimpan();
         renderDataKalkulasiTersimpan();
@@ -1514,4 +1605,5 @@ window.addEventListener("storage", function (event) {
 
 // Baca data sekali saat halaman dibuka.
 bacaDataExcel();
+bacaDataMasterProduk();
 renderDataKalkulasiTersimpan();

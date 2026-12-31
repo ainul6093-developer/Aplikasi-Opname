@@ -179,8 +179,13 @@ function konfirmasi(judul, pesan) {
 }
 
 const input = document.getElementById("excelFile");
+const inputMasterProduk = document.getElementById("masterProdukFile");
+const MASTER_STORAGE_KEY = "opnameMasterProdukData";
 
 let dataProduk = [];
+let dataHargaMaster = {};
+let jumlahMasterProduk = 0;
+let statusMasterImportTersimpan = "📂 Belum ada file dipilih";
 
 let barcodeSekarang = "";
 
@@ -363,6 +368,36 @@ try {
     console.log("Data tersimpan tidak dapat dibaca.");
 
 }
+
+// ================================
+// MEMUAT DATA HARGA MASTER PRODUK
+// Hanya barcode dan Harga 1 yang disimpan agar data tetap ringan.
+// ================================
+
+try {
+    const dataMasterTersimpan = JSON.parse(
+        localStorage.getItem(MASTER_STORAGE_KEY) || "null"
+    );
+
+    if (
+        dataMasterTersimpan &&
+        dataMasterTersimpan.hargaByKode &&
+        typeof dataMasterTersimpan.hargaByKode === "object"
+    ) {
+        dataHargaMaster = dataMasterTersimpan.hargaByKode;
+        jumlahMasterProduk = Number(
+            dataMasterTersimpan.jumlahProduk ||
+            Object.keys(dataHargaMaster).length
+        );
+        statusMasterImportTersimpan =
+            dataMasterTersimpan.statusImport ||
+            "✅ " + jumlahMasterProduk.toLocaleString("id-ID") +
+            " produk berhasil dimuat";
+    }
+} catch (error) {
+    console.warn("Data master produk tidak dapat dibaca:", error);
+}
+
 // ================================
 // SIMPAN KONDISI APLIKASI
 // ================================
@@ -402,80 +437,256 @@ function simpanKondisiAplikasi() {
 
 }
 
+function tampilkanStatusFile(elemen, status) {
+    if (!elemen) return;
+
+    const teksStatus = String(status || "").replace(/<br\s*\/?\s*>/gi, "\n");
+    elemen.textContent = teksStatus;
+    elemen.classList.toggle("is-error", teksStatus.trim().startsWith("❌"));
+}
+
+function perbaruiRingkasanUpload() {
+    const jumlahFileSiap =
+        (dataProduk.length > 0 ? 1 : 0) +
+        (Object.keys(dataHargaMaster).length > 0 ? 1 : 0);
+
+    document.getElementById("uploadStatus").textContent =
+        "📂 Upload File Excel (" + jumlahFileSiap + "/2 file siap)" +
+        (jumlahFileSiap === 2 ? " ✅" : "");
+}
+
+function normalisasiHeaderExcel(value) {
+    return String(value ?? "")
+        .trim()
+        .toLocaleUpperCase("id-ID")
+        .replace(/[^A-Z0-9]/g, "");
+}
+
+function konversiHargaMaster(value) {
+    if (typeof value === "number") {
+        return Number.isFinite(value) ? value : null;
+    }
+
+    let teks = String(value ?? "")
+        .replace(/rp/gi, "")
+        .replace(/\s/g, "")
+        .replace(/[^0-9,.-]/g, "");
+
+    if (!teks) return null;
+
+    if (teks.includes(",") && teks.includes(".")) {
+        teks = teks.replace(/\./g, "").replace(",", ".");
+    } else if (teks.includes(",")) {
+        const desimal = teks.split(",").pop();
+        teks = desimal.length <= 2
+            ? teks.replace(",", ".")
+            : teks.replace(/,/g, "");
+    } else if (/^-?\d{1,3}(\.\d{3})+$/.test(teks)) {
+        teks = teks.replace(/\./g, "");
+    }
+
+    const harga = Number(teks);
+    return Number.isFinite(harga) ? harga : null;
+}
+
 input.addEventListener("change", function (e) {
 
     const file = e.target.files[0];
 
     if (!file) return;
 
-    document.getElementById("statusImport").innerHTML =
-        "📂 Memuat file : " + file.name;
+    tampilkanStatusFile(
+        document.getElementById("statusImport"),
+        "📂 Memuat file : " + file.name
+    );
 
     const reader = new FileReader();
 
     reader.onload = function (evt) {
+        try {
+            const data = new Uint8Array(evt.target.result);
+            const workbook = XLSX.read(data, { type: "array" });
+            const sheet = workbook.SheetNames[0];
+            const worksheet = workbook.Sheets[sheet];
+            const hasilImport = XLSX.utils.sheet_to_json(worksheet);
 
-        const data = new Uint8Array(evt.target.result);
+            if (!hasilImport.length) {
+                throw new Error("File tidak berisi data produk.");
+            }
 
-        const workbook = XLSX.read(data, {
-            type: "array"
-        });
+            const dataProdukSebelumnya = dataProduk;
+            const statusImportSebelumnya = statusImportTersimpan;
+            dataProduk = hasilImport;
+            statusImportTersimpan =
+                "📂 " + file.name + "\n✅ Produk berhasil dimuat : " +
+                dataProduk.length.toLocaleString("id-ID");
 
-        const sheet = workbook.SheetNames[0];
-
-        const worksheet = workbook.Sheets[sheet];
-
-        dataProduk = XLSX.utils.sheet_to_json(worksheet);
-
-      dataProduk = XLSX.utils.sheet_to_json(worksheet);
-
-
-// =================================
-// SIMPAN KETERANGAN FILE EXCEL
-// =================================
-
-statusImportTersimpan =
-    "📂 " + file.name +
-    "<br>✅ Produk berhasil dimuat : " +
-    dataProduk.length;
-
-      document.getElementById("uploadStatus").innerText =
-    "📂 Upload File Excel (" +
-    dataProduk.length.toLocaleString("id-ID") +
-    " produk) ✅";
-
-
-// Tampilkan keterangan
-document.getElementById("statusImport").innerHTML =
-    statusImportTersimpan;
-
-
-// Simpan semua kondisi aplikasi
-simpanKondisiAplikasi();
-
-
-alert(
-    " ✅ Produk berhasil dimuat : " +
-    dataProduk.length
-);
-    
-        document.getElementById("statusImport").innerHTML =
-            "📂 " + file.name +
-            "<br>✅ Produk berhasil dimuat : " +
-            dataProduk.length;
-
-        console.log(dataProduk);
-
-        if (dataProduk.length > 0) {
-            console.log(
-                Object.keys(dataProduk[0])
+            tampilkanStatusFile(
+                document.getElementById("statusImport"),
+                statusImportTersimpan
             );
-        }
 
+            try {
+                simpanKondisiAplikasi();
+            } catch (error) {
+                dataProduk = dataProdukSebelumnya;
+                statusImportTersimpan = statusImportSebelumnya;
+                throw new Error(
+                    "Penyimpanan browser penuh. Data stok sebelumnya tetap digunakan."
+                );
+            }
+
+            perbaruiRingkasanUpload();
+
+            alert(
+                "✅ Produk berhasil dimuat : " +
+                dataProduk.length.toLocaleString("id-ID")
+            );
+            console.log("Kolom file stok toko:", Object.keys(dataProduk[0]));
+        } catch (error) {
+            console.error("File stok toko gagal dibaca:", error);
+            tampilkanStatusFile(
+                document.getElementById("statusImport"),
+                "❌ " + error.message
+            );
+            alert("❌ File stok toko gagal dimuat. " + error.message);
+        }
+    };
+
+    reader.onerror = function () {
+        tampilkanStatusFile(
+            document.getElementById("statusImport"),
+            "❌ File gagal dibaca. Silakan coba lagi."
+        );
+        alert("❌ File stok toko gagal dibaca.");
     };
 
     reader.readAsArrayBuffer(file);
 
+});
+
+// ================================
+// UPLOAD FILE MASTER PRODUK
+// Ambil barcode dan kolom Hrg 1 saja.
+// ================================
+
+inputMasterProduk.addEventListener("change", function (e) {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    tampilkanStatusFile(
+        document.getElementById("statusImportMaster"),
+        "📂 Memuat file : " + file.name
+    );
+
+    const reader = new FileReader();
+
+    reader.onload = function (evt) {
+        try {
+            const data = new Uint8Array(evt.target.result);
+            const workbook = XLSX.read(data, { type: "array" });
+            const sheet = workbook.SheetNames[0];
+            const worksheet = workbook.Sheets[sheet];
+            const barisMaster = XLSX.utils.sheet_to_json(worksheet, {
+                defval: ""
+            });
+
+            if (!barisMaster.length) {
+                throw new Error("File master produk tidak berisi data.");
+            }
+
+            const kolom = Object.keys(barisMaster[0]);
+            const kolomKode = kolom.find(function (nama) {
+                return [
+                    "KODE", "KODEPRODUK", "KODEBARANG", "KODEBARCODE",
+                    "BARCODE", "BARCODEPRODUK", "NOBARCODE"
+                ].includes(normalisasiHeaderExcel(nama));
+            });
+            const kolomHarga1 = kolom.find(function (nama) {
+                return ["HRG1", "HARGA1", "HARGAJUAL1", "PRICE1"].includes(
+                    normalisasiHeaderExcel(nama)
+                );
+            });
+
+            if (!kolomKode) {
+                throw new Error("Kolom kode/barcode tidak ditemukan.");
+            }
+
+            if (!kolomHarga1) {
+                throw new Error("Kolom Hrg 1 tidak ditemukan.");
+            }
+
+            const hargaByKodeBaru = Object.create(null);
+
+            barisMaster.forEach(function (item) {
+                const kode = String(item[kolomKode] ?? "")
+                    .trim()
+                    .toLocaleLowerCase("id-ID");
+                const harga = konversiHargaMaster(item[kolomHarga1]);
+
+                if (
+                    kode &&
+                    harga !== null &&
+                    !Object.prototype.hasOwnProperty.call(hargaByKodeBaru, kode)
+                ) {
+                    hargaByKodeBaru[kode] = harga;
+                }
+            });
+
+            const jumlahHargaTersedia = Object.keys(hargaByKodeBaru).length;
+            if (!jumlahHargaTersedia) {
+                throw new Error("Tidak ada barcode dengan nilai Hrg 1 yang valid.");
+            }
+
+            const statusBaru =
+                "📂 " + file.name + "\n✅ Produk berhasil dimuat : " +
+                jumlahHargaTersedia.toLocaleString("id-ID");
+            const dataMasterBaru = {
+                hargaByKode: hargaByKodeBaru,
+                jumlahProduk: jumlahHargaTersedia,
+                statusImport: statusBaru
+            };
+
+            // Simpan terlebih dahulu; data lama tetap aman jika storage penuh.
+            localStorage.setItem(
+                MASTER_STORAGE_KEY,
+                JSON.stringify(dataMasterBaru)
+            );
+
+            dataHargaMaster = hargaByKodeBaru;
+            jumlahMasterProduk = jumlahHargaTersedia;
+            statusMasterImportTersimpan = statusBaru;
+
+            tampilkanStatusFile(
+                document.getElementById("statusImportMaster"),
+                statusMasterImportTersimpan
+            );
+            perbaruiRingkasanUpload();
+
+            alert(
+                "✅ Produk berhasil dimuat : " +
+                jumlahHargaTersedia.toLocaleString("id-ID")
+            );
+            console.log("Kolom file master produk:", kolom);
+        } catch (error) {
+            console.error("File master produk gagal diproses:", error);
+            tampilkanStatusFile(
+                document.getElementById("statusImportMaster"),
+                "❌ " + error.message
+            );
+            alert("❌ Master produk gagal dimuat. " + error.message);
+        }
+    };
+
+    reader.onerror = function () {
+        tampilkanStatusFile(
+            document.getElementById("statusImportMaster"),
+            "❌ File gagal dibaca. Silakan coba lagi."
+        );
+        alert("❌ File master produk gagal dibaca.");
+    };
+
+    reader.readAsArrayBuffer(file);
 });
 
 const btnScan = document.querySelector(".scan-button");
@@ -1137,22 +1348,10 @@ function pulihkanTampilanTerakhir() {
         );
 
     if (dataAplikasi) {
-
-        document.getElementById("statusImport").innerHTML =
-            dataAplikasi.statusImportTersimpan ||
-            "📂 Belum ada file dipilih";
-
-      const uploadStatus = document.getElementById("uploadStatus");
-
-if (dataProduk.length > 0) {
-    uploadStatus.innerText =
-        "📂 Upload File Excel (" +
-        dataProduk.length.toLocaleString("id-ID") +
-        " produk) ✅";
-} else {
-    uploadStatus.innerText =
-        "📂 Upload File Excel (.....) ❌";
-}
+        tampilkanStatusFile(
+            document.getElementById("statusImport"),
+            dataAplikasi.statusImportTersimpan || "📂 Belum ada file dipilih"
+        );
 
         document.getElementById("stokKulkas").value =
             dataAplikasi.stokKulkas || "";
@@ -1161,6 +1360,12 @@ if (dataProduk.length > 0) {
             dataAplikasi.stokFisik || "";
 
     }
+
+    tampilkanStatusFile(
+        document.getElementById("statusImportMaster"),
+        statusMasterImportTersimpan
+    );
+    perbaruiRingkasanUpload();
 
     const toggle =
         document.getElementById("toggleKulkas");
@@ -1193,7 +1398,7 @@ document.getElementById("btnReset").addEventListener(
 
         const yakin = await konfirmasi(
     "Reset aplikasi?",
-    "Semua data opname dan file Excel akan dihapus."
+    "Semua data opname serta file Stok Toko dan Master Produk akan dihapus."
 );
 
 if (!yakin) {
@@ -1201,10 +1406,13 @@ if (!yakin) {
 }
 
         localStorage.removeItem("opnameTokoData");
+        localStorage.removeItem(MASTER_STORAGE_KEY);
         localStorage.removeItem("opnameGlobalPageState:index.html");
         localStorage.setItem("opnameGlobalLastPage", "index.html");
 
         dataProduk = [];
+        dataHargaMaster = {};
+        jumlahMasterProduk = 0;
         dataTersimpan = {};
 
         barcodeSekarang = "";
@@ -1239,14 +1447,20 @@ if (!yakin) {
 
         statusImportTersimpan =
             "📂 Belum ada file dipilih";
-      
-        document.getElementById("statusImport").innerHTML =
-            "📂 Belum ada file dipilih";
+        statusMasterImportTersimpan = "📂 Belum ada file dipilih";
 
-        document.getElementById("uploadStatus").innerText =
-            "📂 Upload File Excel (.....) ❌";
+        tampilkanStatusFile(
+            document.getElementById("statusImport"),
+            statusImportTersimpan
+        );
+        tampilkanStatusFile(
+            document.getElementById("statusImportMaster"),
+            statusMasterImportTersimpan
+        );
+        perbaruiRingkasanUpload();
 
         document.getElementById("excelFile").value = "";
+        document.getElementById("masterProdukFile").value = "";
 
         alert("✅ Aplikasi berhasil direset");
 
@@ -1334,10 +1548,6 @@ const uploadExcelArea =
 
 const uploadArrow =
     document.getElementById("uploadArrow");
-
-const uploadStatus =
-    document.getElementById("uploadStatus");
-
 
 // Pulihkan posisi dropdown dari penyimpanan yang bertahan antar-pemulihan halaman.
 const KUNCI_UPLOAD_DROPDOWN = "opnameUploadDropdownTertutup";
