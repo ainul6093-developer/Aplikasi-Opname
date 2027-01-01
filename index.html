@@ -1,536 +1,398 @@
 <!DOCTYPE html>
 <html lang="id">
-
-<head>
-
-    <meta charset="UTF-8">
-
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
-
-    <title>Opname Toko</title>
-
-    <script src="js/app.js"></script>
-
-    <link rel="stylesheet" href="css/home.css">
-    <link rel="stylesheet" href="css/style.css">
-
-</head>
-
-<body>
-
-<div class="header">
-
-    <div class="container">
-
-        <div style="
-            display:flex;
-            align-items:center;
-            justify-content:space-between;
-            width:100%;">
-
-            <h1 style="
-                margin:0;
-                font-size:24px;">
-                📦 Opname Toko
-            </h1>
-
-            <div style="
-                display:flex;
-                align-items:center;
-                gap:8px;">
-
-                <button
-                    id="btnReset"
-                    type="button"
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Opname Toko</title>
+        <script src="js/app.js"></script>
+        <link rel="stylesheet" href="css/home.css">
+        <link rel="stylesheet" href="css/style.css">
+    </head>
+    <body>
+        <div class="header">
+            <div class="container">
+                <div
                     style="
-                    border:none;
-                    background:#dc3545;
-                    color:white;
-                    border-radius:8px;
-                    padding:8px 12px;
-                    font-size:14px;
-                    font-weight:bold;">
-                    ↻ RESET
-                </button>
+                        display:flex;
+                        align-items:center;
+                        justify-content:space-between;
+                        width:100%;">
+                    <h1
+                        style="
+                            margin:0;
+                            font-size:24px;">
+                        📦 Opname Toko
+                    </h1>
+                    <div
+                        style="
+                            display:flex;
+                            align-items:center;
+                            gap:8px;">
+                        <button
+                            id="btnReset"
+                            type="button"
+                            style="
+                                border:none;
+                                background:#dc3545;
+                                color:white;
+                                border-radius:8px;
+                                padding:8px 12px;
+                                font-size:14px;
+                                font-weight:bold;">
+                            ↻ RESET
+                        </button>
+                        <button
+                            id="btnMenu"
+                            type="button"
+                            style="
+                                border:none;
+                                background:transparent;
+                                color:white;
+                                font-size:28px;
+                                padding:4px;
+                                line-height:1;">
+                            ☰
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="container">
 
-                <button
-                    id="btnMenu"
-                    type="button"
-                    style="
-                    border:none;
-                    background:transparent;
-                    color:white;
-                    font-size:28px;
-                    padding:4px;
-                    line-height:1;">
-                    ☰
+            <!-- UPLOAD FILE EXCEL -->
+
+            <div class="card upload-card">
+                <button type="button" id="toggleUploadExcel" class="upload-toggle">
+                    <span id="uploadStatus">📂 Upload File Excel (0/2 file siap)</span>
+                    <span id="uploadArrow">▼</span>
                 </button>
+                <div id="uploadExcelArea" class="upload-area">
+                    <div class="upload-source-grid">
+                        <section class="upload-source-card">
+                            <div class="upload-source-heading">
+                                <span class="upload-source-number">01</span>
+                                <div>
+                                    <h3>File Stok Toko</h3>
+                                    <p>Data barcode, nama barang, rak, dan stok toko.</p>
+                                </div>
+                            </div>
+                            <input type="file" id="excelFile" accept=".xls,.xlsx">
+                            <div class="upload-file-row">
+                                <p id="statusImport" class="upload-file-status">
+                                    📂 Belum ada file dipilih
+                                </p>
+                                <label for="excelFile" class="custom-upload-button">
+                                    <span class="custom-upload-icon">↑</span>
+                                    <span>Upload File</span>
+                                </label>
+                            </div>
+                        </section>
+                        <section class="upload-source-card upload-master-card">
+                            <div class="upload-source-heading">
+                                <span class="upload-source-number">02</span>
+                                <div>
+                                    <h3>File Master Produk</h3>
+                                    <p>Data harga produk. Kolom Hrg 1 digunakan di Mode Kalkulasi.</p>
+                                </div>
+                            </div>
+                            <input type="file" id="masterProdukFile" accept=".xls,.xlsx">
+                            <div class="upload-file-row">
+                                <p id="statusImportMaster" class="upload-file-status">
+                                    📂 Belum ada file dipilih
+                                </p>
+                                <label for="masterProdukFile" class="custom-upload-button">
+                                    <span class="custom-upload-icon">↑</span>
+                                    <span>Upload File</span>
+                                </label>
+                            </div>
+                        </section>
+                    </div>
+                </div>
             </div>
 
-        </div>
+            <!-- PENCARIAN PRODUK -->
 
-    </div>
+            <div class="card">
+                <input
+                    type="text"
+                    id="inputCariProduk"
+                    placeholder="🔎 Cari nama produk / barcode..."
+                    autocomplete="off">
+                <div id="hasilPencarianProduk"></div>
+            </div>
 
-</div>
+            <!-- TOMBOL SCAN BARCODE -->
 
-    <div class="container">
-
-    
-        <!-- UPLOAD FILE EXCEL -->
-
-<div class="card upload-card">
-    <button type="button" id="toggleUploadExcel" class="upload-toggle">
-        <span id="uploadStatus">📂 Upload File Excel (0/2 file siap)</span>
-        <span id="uploadArrow">▼</span>
-    </button>
-
-    <div id="uploadExcelArea" class="upload-area">
-        <div class="upload-source-grid">
-            <section class="upload-source-card">
-                <div class="upload-source-heading">
-                    <span class="upload-source-number">01</span>
-                    <div>
-                        <h3>File Stok Toko</h3>
-                        <p>Data barcode, nama barang, rak, dan stok toko.</p>
-                    </div>
-                </div>
-
-                <input type="file" id="excelFile" accept=".xls,.xlsx">
-
-                <div class="upload-file-row">
-                    <p id="statusImport" class="upload-file-status">
-                        📂 Belum ada file dipilih
-                    </p>
-                    <label for="excelFile" class="custom-upload-button">
-                        <span class="custom-upload-icon">↑</span>
-                        <span>Upload File</span>
-                    </label>
-                </div>
-            </section>
-
-            <section class="upload-source-card upload-master-card">
-                <div class="upload-source-heading">
-                    <span class="upload-source-number">02</span>
-                    <div>
-                        <h3>File Master Produk</h3>
-                        <p>Data harga produk. Kolom Hrg 1 digunakan di Mode Kalkulasi.</p>
-                    </div>
-                </div>
-
-                <input type="file" id="masterProdukFile" accept=".xls,.xlsx">
-
-                <div class="upload-file-row">
-                    <p id="statusImportMaster" class="upload-file-status">
-                        📂 Belum ada file dipilih
-                    </p>
-                    <label for="masterProdukFile" class="custom-upload-button">
-                        <span class="custom-upload-icon">↑</span>
-                        <span>Upload File</span>
-                    </label>
-                </div>
-            </section>
-        </div>
-    </div>
-</div>
-      
-
-          <!-- PENCARIAN PRODUK -->
-
-<div class="card">
-
-    <input
-        type="text"
-        id="inputCariProduk"
-        placeholder="🔎 Cari nama produk / barcode..."
-        autocomplete="off">
-
-    <div id="hasilPencarianProduk"></div>
-
-</div>
-  
-        <!-- TOMBOL SCAN BARCODE -->
-
-    <button
-        class="scan-button"
-        id="btnScan">
-
-        📷 SCAN BARCODE
-
-    </button>
-
-    <div
-        id="scannerArea"
-        class="scanner-overlay"
-        aria-hidden="true"
-        hidden>
-
-        <section
-            id="scannerPanel"
-            class="scanner-camera-card"
-            role="dialog"
-            aria-modal="true"
-            aria-label="Pemindai barcode">
-
-            <div id="reader" class="scanner-reader"></div>
-
-            <button
-                id="btnTorch"
-                class="scan-torch-button"
-                type="button"
-                title="Senter"
-                aria-label="Aktifkan senter">
+            <button class="scan-button" id="btnScan">
+                📷 SCAN BARCODE
             </button>
-
-        </section>
-
-    </div>
-
-</div>
-
-
+            <div
+                id="scannerArea"
+                class="scanner-overlay"
+                aria-hidden="true"
+                hidden>
+                <section
+                    id="scannerPanel"
+                    class="scanner-camera-card"
+                    role="dialog"
+                    aria-modal="true"
+                    aria-label="Pemindai barcode">
+                    <div id="reader" class="scanner-reader"></div>
+                    <button
+                        id="btnTorch"
+                        class="scan-torch-button"
+                        type="button"
+                        title="Senter"
+                        aria-label="Aktifkan senter">
+                    </button>
+                </section>
+            </div>
         </div>
-
+        </div>
 
         <!-- Informasi Produk -->
 
         <div class="card">
-
-<div class="label">
-
-KODE
-
-</div>
-
-<div
-id="barisKode"
-style="
-display:flex;
-justify-content:space-between;
-align-items:center;
-margin-bottom:15px;">
-
-<div
-id="kodeProduk"
-style="
-font-size:18px;
-font-weight:bold;">
-
--
-
-</div>
-
-<label style="
-    display:flex;
-    align-items:center;
-    gap:6px;
-    margin-left:auto;
-    margin-right:10px;
-    cursor:pointer;
-    white-space:nowrap;
-">
-
-    <span style="
-        font-size:12px;
-        font-weight:bold;
-        color:#555;
-    ">
-        AUTO
-    </span>
-
-    <span style="
-        position:relative;
-        display:inline-block;
-        width:52px;
-        height:30px;
-    ">
-
-        <input
-            type="checkbox"
-            id="toggleAutoSalin"
-            style="
-                opacity:0;
-                width:0;
-                height:0;
-            "
-        >
-
-        <span
-            id="autoSalinSwitch"
-            style="
-                position:absolute;
-                inset:0;
-                background:#bdbdbd;
-                border-radius:30px;
-                transition:0.3s;
-            "
-        ></span>
-
-        <span
-            id="autoSalinKnob"
-            style="
-                position:absolute;
-                width:24px;
-                height:24px;
-                left:3px;
-                top:3px;
-                background:white;
-                border-radius:50%;
-                transition:0.3s;
-                box-shadow:0 1px 3px rgba(0,0,0,0.25);
-            "
-        ></span>
-
-    </span>
-
-</label>
-  
-<button
-id="copyKode"
-style="
-border:none;
-background:none;
-font-size:22px;">
-
-📋
-
-</button>
-
-</div>
+            <div class="label">
+                KODE
+            </div>
+            <div
+                id="barisKode"
+                style="
+                    display:flex;
+                    justify-content:space-between;
+                    align-items:center;
+                    margin-bottom:15px;">
+                <div
+                    id="kodeProduk"
+                    style="
+                        font-size:18px;
+                        font-weight:bold;">
+                    -
+                </div>
+                <label
+                    style="
+                        display:flex;
+                        align-items:center;
+                        gap:6px;
+                        margin-left:auto;
+                        margin-right:10px;
+                        cursor:pointer;
+                        white-space:nowrap;
+                        ">
+                    <span
+                        style="
+                            font-size:12px;
+                            font-weight:bold;
+                            color:#555;
+                            ">
+                        AUTO
+                    </span>
+                    <span
+                        style="
+                            position:relative;
+                            display:inline-block;
+                            width:52px;
+                            height:30px;
+                            ">
+                        <input
+                            type="checkbox"
+                            id="toggleAutoSalin"
+                            style="
+                                opacity:0;
+                                width:0;
+                                height:0;
+                                ">
+                        <span
+                            id="autoSalinSwitch"
+                            style="
+                                position:absolute;
+                                inset:0;
+                                background:#bdbdbd;
+                                border-radius:30px;
+                                transition:0.3s;
+                                "></span>
+                        <span
+                            id="autoSalinKnob"
+                            style="
+                                position:absolute;
+                                width:24px;
+                                height:24px;
+                                left:3px;
+                                top:3px;
+                                background:white;
+                                border-radius:50%;
+                                transition:0.3s;
+                                box-shadow:0 1px 3px rgba(0,0,0,0.25);
+                                "></span>
+                    </span>
+                </label>
+                <button
+                    id="copyKode"
+                    style="
+                        border:none;
+                        background:none;
+                        font-size:22px;">
+                    📋
+                </button>
+            </div>
             <div class="label">
                 PRODUK
             </div>
-
             <div class="product-name" id="namaProduk">
-
-    Belum ada produk
-
-</div>
-
-
+                Belum ada produk
+            </div>
             <div class="info-row">
-
                 <span>Rak</span>
-
                 <strong id="rakProduk">-</strong>
-
             </div>
-
-
             <div class="info-row">
-
                 <span>Stok Sistem</span>
-
-                <span
-class="stock-system"
-id="stokProduk">
-
--
-
-</span>
-
+                <span class="stock-system" id="stokProduk">
+                    -
+                </span>
             </div>
-
         </div>
-
 
         <!-- Input Fisik -->
 
         <div class="card">
-          
-<div
-    style="
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    margin-bottom:15px;">
-
-    <div class="label" style="margin:0;">
-        STOK KULKAS
-    </div>
-
-    <label style="
-        position:relative;
-        display:inline-block;
-        width:52px;
-        height:30px;">
-
-        <input
-            type="checkbox"
-            id="toggleKulkas"
-            style="
-            opacity:0;
-            width:0;
-            height:0;">
-
-        <span style="
-            position:absolute;
-            cursor:pointer;
-            inset:0;
-            background:#bdbdbd;
-            border-radius:30px;
-            transition:0.3s;"
-            id="kulkasSwitch">
-
-            <span style="
-                position:absolute;
-                content:'';
-                height:24px;
-                width:24px;
-                left:3px;
-                top:3px;
-                background:white;
-                border-radius:50%;
-                transition:0.3s;"
-                id="kulkasKnob">
-            </span>
-
-        </span>
-
-    </label>
-
-</div>
-
-<div id="stokKulkasArea" style="display:none;">
-
-    <input
-        id="stokKulkas"
-        type="number"
-        placeholder="Masukkan stok kulkas">
-
-</div>
-
-
-<div class="label" style="margin-top:15px;">
-
-    STOK FISIK
-
-</div>
-
-<input
-id="stokFisik"
-type="number"
-placeholder="Masukkan jumlah fisik">
-
-
-<div class="label" style="margin-top:15px;">
-
-    TOTAL FISIK
-
-</div>
-
-<div
-id="totalFisik"
-style="
-font-size:28px;
-font-weight:bold;
-padding:10px 0;">
-
-0
-
-</div>
-            
-
-            <button
-id="btnSimpan"
-class="save-button">
-
-              ✓ SIMPAN OPNAME
-
-</button>
-
-
-<div
-id="dataTersimpan"
-style="margin-top:20px;">
-
-</div>
-        </div>
-  
-
-  <!-- SIDEBAR MENU -->
-
-  
-<div id="sidebarOverlay"></div>
-
-<div id="sidebarMenu">
-
-    <div class="sidebar-header">
-        <div class="sidebar-title">
-            📦 Opname Toko
+            <div
+                style="
+                    display:flex;
+                    justify-content:space-between;
+                    align-items:center;
+                    margin-bottom:15px;">
+                <div class="label" style="margin:0;">
+                    STOK KULKAS
+                </div>
+                <label
+                    style="
+                        position:relative;
+                        display:inline-block;
+                        width:52px;
+                        height:30px;">
+                    <input
+                        type="checkbox"
+                        id="toggleKulkas"
+                        style="
+                            opacity:0;
+                            width:0;
+                            height:0;">
+                    <span
+                        style="
+                            position:absolute;
+                            cursor:pointer;
+                            inset:0;
+                            background:#bdbdbd;
+                            border-radius:30px;
+                            transition:0.3s;"
+                        id="kulkasSwitch">
+                        <span
+                            style="
+                                position:absolute;
+                                content:'';
+                                height:24px;
+                                width:24px;
+                                left:3px;
+                                top:3px;
+                                background:white;
+                                border-radius:50%;
+                                transition:0.3s;"
+                            id="kulkasKnob">
+                        </span>
+                    </span>
+                </label>
+            </div>
+            <div id="stokKulkasArea" style="display:none;">
+                <input id="stokKulkas" type="number" placeholder="Masukkan stok kulkas">
+            </div>
+            <div class="label" style="margin-top:15px;">
+                STOK FISIK
+            </div>
+            <input id="stokFisik" type="number" placeholder="Masukkan jumlah fisik">
+            <div class="label" style="margin-top:15px;">
+                TOTAL FISIK
+            </div>
+            <div
+                id="totalFisik"
+                style="
+                    font-size:28px;
+                    font-weight:bold;
+                    padding:10px 0;">
+                0
+            </div>
+            <button id="btnSimpan" class="save-button">
+                ✓ SIMPAN OPNAME
+            </button>
+            <div id="dataTersimpan" style="margin-top:20px;">
+            </div>
         </div>
 
-        <button id="closeSidebar" type="button">
-            ×
-        </button>
-    </div>
+        <!-- SIDEBAR MENU -->
 
-    <div class="sidebar-content">
-
-        <button
-            class="sidebar-item"
-            id="menuRiwayat">
-
-            <span class="sidebar-icon">
-                ▣
-            </span>
-
-            <span>
-                Riwayat Opname
-            </span>
-
-        </button>
-
-
-        <button
-            class="sidebar-item"
-            id="menuCroscheck">
-
-            <span class="sidebar-icon">
-                ✓
-            </span>
-
-            <span>
-                Croscheck
-            </span>
-
-        </button>
-
-
-        <button
-            class="sidebar-item"
-            id="menuModeKalkulasi">
-
-            <span class="sidebar-icon">
-                <svg
-                    viewBox="0 0 24 24"
-                    width="22"
-                    height="22"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.8"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    aria-hidden="true">
-                    <rect x="5" y="2.5" width="14" height="19" rx="2" />
-                    <rect x="8" y="5.5" width="8" height="3.5" rx=".6" />
-                    <path d="M8 12h1.5M12 12h1.5M16 12h.01M8 16h1.5M12 16h1.5M16 16h.01" />
-                </svg>
-            </span>
-
-            <span>
-                Mode Kalkulasi
-            </span>
-
-        </button>
-
-    </div>
-
-</div>
-        
-<script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
-<script src="https://unpkg.com/html5-qrcode"></script>
-<script src="js/home.js"></script>
-</body>
-
+        <div id="sidebarOverlay"></div>
+        <div id="sidebarMenu">
+            <div class="sidebar-header">
+                <div class="sidebar-title">
+                    📦 Opname Toko
+                </div>
+                <button id="closeSidebar" type="button">
+                    ×
+                </button>
+            </div>
+            <div class="sidebar-content">
+                <button class="sidebar-item" id="menuRiwayat">
+                    <span class="sidebar-icon">
+                        ▣
+                    </span>
+                    <span>
+                        Riwayat Opname
+                    </span>
+                </button>
+                <button class="sidebar-item" id="menuCroscheck">
+                    <span class="sidebar-icon">
+                        ✓
+                    </span>
+                    <span>
+                        Croscheck
+                    </span>
+                </button>
+                <button class="sidebar-item" id="menuModeKalkulasi">
+                    <span class="sidebar-icon">
+                        <svg
+                            viewBox="0 0 24 24"
+                            width="22"
+                            height="22"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.8"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true">
+                            <rect
+                                x="5"
+                                y="2.5"
+                                width="14"
+                                height="19"
+                                rx="2"/>
+                            <rect
+                                x="8"
+                                y="5.5"
+                                width="8"
+                                height="3.5"
+                                rx=".6"/>
+                            <path d="M8 12h1.5M12 12h1.5M16 12h.01M8 16h1.5M12 16h1.5M16 16h.01"/>
+                        </svg>
+                    </span>
+                    <span>
+                        Mode Kalkulasi
+                    </span>
+                </button>
+            </div>
+        </div>
+        <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+        <script src="https://unpkg.com/html5-qrcode"></script>
+        <script src="js/home.js"></script>
+    </body>
 </html>
